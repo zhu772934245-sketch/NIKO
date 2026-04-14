@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block hero_media %}
+    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80" alt="LATTE 采集中心" />
+{% endblock %}
+{% block hero_eyebrow %}采集中心负责建任务、跑关键词抓取，并把结果接回内容工作台。{% endblock %}
+{% block hero_title %}Mac mini 跑 Playwright，服务器只负责排队、入库和看结果。{% endblock %}
+{% block hero_lead %}这一页是采集系统的操作面板。你可以创建小红书和抖音关键词任务，让 Mac mini 的 worker 去抓最新内容，再把结果直接沉到样本池里给内容中心用。{% endblock %}
+{% block hero_actions %}
+    <a class="btn primary" href="/content-center">回内容中心看样本池</a>
+    <a class="btn ghost" href="/docs">看接口文档</a>
+{% endblock %}
+{% block hero_metrics %}
+    <div class="metric"><div class="label">待执行任务</div><div class="value">{{ crawl_metrics.pending_jobs }}</div><div class="note">已经排队，等待 Mac mini worker 领取。</div></div>
+    <div class="metric"><div class="label">运行中任务</div><div class="value">{{ crawl_metrics.running_jobs }}</div><div class="note">正在 Playwright 里采集的任务数。</div></div>
+    <div class="metric"><div class="label">已完成任务</div><div class="value">{{ crawl_metrics.completed_jobs }}</div><div class="note">已经抓回并写进本地主库的任务数。</div></div>
+    <div class="metric"><div class="label">最近抓回样本</div><div class="value">{{ crawl_metrics.crawled_items }}</div><div class="note">最新一批回传到工作台的采集结果。</div></div>
+{% endblock %}
+
+{% block content %}
+    <section class="band">
+        <div class="shell">
+            {% if notice == "crawl_jobs_created" %}
+                <div class="notice">采集任务已加入队列，本次创建了 {{ request.query_params.get("count", "") or "" }} 个任务。</div>
+            {% elif notice == "crawl_jobs_bootstrapped" %}
+                <div class="notice">推荐关键词任务包已经加入队列，本次创建了 {{ request.query_params.get("count", "") or "" }} 个任务。</div>
+            {% elif notice == "watch_account_saved" %}
+                <div class="notice">对标账号已写入本地账号池，后面可以直接一键创建账号巡检任务。</div>
+            {% elif notice == "watch_jobs_created" %}
+                <div class="notice">对标账号巡检任务已加入队列，本次创建了 {{ request.query_params.get("count", "") or "" }} 个任务。</div>
+            {% endif %}
+            <div class="section-head">
+                <div><p class="kicker">采集任务</p><h2 class="title">关键词、最新内容、选题榜和对标账号，统一从这里派发</h2></div>
+                <p class="section-note">服务器端只负责排队和收结果。真正打开浏览器、带登录态搜索和抓内容的动作，交给 Mac mini 的 Playwright worker。</p>
+            </div>
+            <div class="revenue-grid">
+                <div class="form-stack">
+                    <section class="panel upload-card">
+                        <div class="panel-head" style="padding:0 0 16px;border-bottom:0;">
+                            <div><h3 class="panel-title">新建采集任务</h3><div class="panel-sub">支持关键词、最新内容和选题榜</div></div>
+                        </div>
+                        <form action="/api/crawl/jobs" method="post">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label>平台</label>
+                                    <select name="platform">
+                                        <option value="xiaohongshu">小红书</option>
+                                        <option value="douyin">抖音</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>业务线</label>
+                                    <select name="business_line">
+                                        <option value="fitness">健身</option>
+                                        <option value="coffee_food">咖啡餐食</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>采集类型</label>
+                                    <select name="source_type">
+                                        <option value="keyword_search">关键词采集</option>
+                                        <option value="latest_feed">最新内容</option>
+                                        <option value="topic_rank">选题榜</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>单任务抓取数量</label>
+                                    <input type="number" name="max_items" min="3" max="20" value="8" />
+                                </div>
+                                <div class="field wide">
+                                    <label>关键词</label>
+                                    <textarea name="keywords" placeholder="女生减脂&#10;体态改善&#10;高蛋白咖啡">女生减脂&#10;体态改善</textarea>
+                                </div>
+                            </div>
+                            <div class="upload-actions">
+                                <button class="btn primary" type="submit">加入采集队列</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="panel upload-card">
+                        <div class="panel-head" style="padding:0 0 16px;border-bottom:0;">
+                            <div><h3 class="panel-title">推荐任务包</h3><div class="panel-sub">先跑一版基础词池，确认 worker 和登录态正常</div></div>
+                        </div>
+                        <div class="copy" style="margin-bottom:16px;">
+                            健身默认词池：{% for item in crawl_recommended_keywords.fitness %}<span class="tag plain">{{ item }}</span>{% endfor %}
+                            <br /><br />
+                            咖啡餐食默认词池：{% for item in crawl_recommended_keywords.coffee_food %}<span class="tag plain">{{ item }}</span>{% endfor %}
+                        </div>
+                        <form action="/api/crawl/jobs/bootstrap" method="post">
+                            <div class="upload-actions">
+                                <button class="btn soft" type="submit">一键创建推荐任务包</button>
+                                <span class="tag teal">Mac mini worker：{{ crawl_worker_status.worker_name }}</span>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="panel upload-card">
+                        <div class="panel-head" style="padding:0 0 16px;border-bottom:0;">
+                            <div><h3 class="panel-title">对标账号池</h3><div class="panel-sub">先把要盯的账号存下来，再一键生成巡检任务</div></div>
+                        </div>
+                        <form action="/api/crawl/watch-accounts/form" method="post">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label>平台</label>
+                                    <select name="platform">
+                                        <option value="xiaohongshu">小红书</option>
+                                        <option value="douyin">抖音</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>业务线</label>
+                                    <select name="business_line">
+                                        <option value="fitness">健身</option>
+                                        <option value="coffee_food">咖啡餐食</option>
+                                    </select>
+                                </div>
+                                <div class="field wide">
+                                    <label>账号名称</label>
+                                    <input type="text" name="account_name" placeholder="例如：女性减脂对标号" required />
+                                </div>
+                                <div class="field">
+                                    <label>账号标识</label>
+                                    <input type="text" name="account_handle" placeholder="可填账号名或 handle" />
+                                </div>
+                                <div class="field wide">
+                                    <label>账号链接</label>
+                                    <input type="url" name="account_url" placeholder="https://..." required />
+                                </div>
+                                <div class="field wide">
+                                    <label>备注</label>
+                                    <textarea name="notes" placeholder="记一下这个账号为什么值得盯。"></textarea>
+                                </div>
+                            </div>
+                            <div class="upload-actions">
+                                <button class="btn soft" type="submit">写入对标账号池</button>
+                            </div>
+                        </form>
+                        <form action="/api/crawl/watch-accounts/jobs" method="post" style="margin-top:16px;">
+                            <div class="upload-actions">
+                                <button class="btn primary" type="submit">一键创建账号巡检任务</button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+
+                <div class="chart-stack">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <div><h3 class="panel-title">平台任务看板</h3><div class="panel-sub">看每个平台现在是排队、运行还是失败偏多</div></div>
+                        </div>
+                        <div class="queue">
+                            {% for item in crawl_platform_boards %}
+                                <div class="queue-item">
+                                    <div class="queue-count">{{ item.total_jobs }}</div>
+                                    <div>
+                                        <div class="feed-title">{{ item.platform }}</div>
+                                        <div class="small">待执行 {{ item.pending_jobs }} · 运行中 {{ item.running_jobs }} · 已完成 {{ item.completed_jobs }} · 失败 {{ item.failed_jobs }}</div>
+                                        <div class="small">最新状态：{{ item.latest_status }}</div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-head">
+                            <div><h3 class="panel-title">采集热点</h3><div class="panel-sub">最近抓回来的关键词、业务线和任务类型分布</div></div>
+                        </div>
+                        <div class="insight-list">
+                            {% for item in crawl_top_keywords %}
+                                <div class="insight-item">关键词 {{ item.keyword }} 最近出现 {{ item.count }} 次。</div>
+                            {% endfor %}
+                            {% for item in crawl_business_lines %}
+                                <div class="insight-item">{{ item.name }} 业务线最近抓回 {{ item.count }} 条样本。</div>
+                            {% endfor %}
+                            {% for item in crawl_source_counts %}
+                                <div class="insight-item">任务类型 {{ item.source_type }} 当前累计 {{ item.count }} 个任务。</div>
+                            {% endfor %}
+                            {% if not crawl_top_keywords and not crawl_business_lines %}
+                                <div class="insight-item">先建一批任务，worker 跑起来后这里就会开始显示最新热点。</div>
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="shell">
+            <div class="section-head">
+                <div><p class="kicker">采集结果</p><h2 class="title">抓回来的最新内容，直接沉进样本池</h2></div>
+                <p class="section-note">这些卡片就是 worker 抓回来的最新结果。它们已经写入本地主库，所以内容中心会直接把它们当成新的可拆解样本。</p>
+            </div>
+            {% if crawl_metrics.hidden_items %}
+                <div class="notice">已从采集结果区隐藏 {{ crawl_metrics.hidden_items }} 条低质量历史样本，内容中心会优先显示清洗后的结果。</div>
+            {% endif %}
+            <div class="draft-grid">
+                {% for item in crawl_items %}
+                    <article class="panel draft-card">
+                        <div class="draft-head">
+                            <div>
+                                <div class="feed-topline">
+                                    <span class="tag teal">{{ item.platform }}</span>
+                                    <span class="tag gold">{{ item.business_line }}</span>
+                                    <span class="tag accent">{{ item.source_type }}</span>
+                                    <span class="tag plain">{{ item.keyword }}</span>
+                                </div>
+                                <h3 class="draft-title">{{ item.title }}</h3>
+                            </div>
+                            <span class="tag accent">{{ item.category }}</span>
+                        </div>
+                        <div class="small">{{ item.author or item.account_name or "匿名作者" }}</div>
+                        <div class="copy">点赞 {{ item.likes }} · 评论 {{ item.comments }}</div>
+                        <div class="actions" style="margin-top:16px;">
+                            {% if item.url %}
+                                <a class="btn soft" href="{{ item.url }}" target="_blank" rel="noreferrer">打开原链接</a>
+                            {% endif %}
+                            <a class="btn soft" href="/content-center">去内容中心拆解</a>
+                        </div>
+                    </article>
+                {% endfor %}
+                {% if not crawl_items %}
+                    <div class="empty">采集结果区现在还是空的。先建任务，再让 Mac mini worker 跑起来，结果就会自动沉到这里。</div>
+                {% endif %}
+            </div>
+            {% if crawl_recent_failures %}
+                <section class="panel table-card" style="margin-top:18px;">
+                    <div class="panel-head">
+                        <div><h3 class="panel-title">最近失败</h3><div class="panel-sub">这里保留最近几条失败原因，方便你快速判断是登录态、选择器还是占锁问题。</div></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>平台</th>
+                                    <th>类型</th>
+                                    <th>关键词</th>
+                                    <th>失败原因</th>
+                                    <th>结束时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in crawl_recent_failures %}
+                                    <tr>
+                                        <td>{{ item.id }}</td>
+                                        <td>{{ item.platform }}</td>
+                                        <td>{{ item.source_type }}</td>
+                                        <td>{{ item.keyword }}</td>
+                                        <td>{{ item.error_message }}</td>
+                                        <td>{{ item.finished_at or "-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="shell">
+            <div class="section-head">
+                <div><p class="kicker">选题榜快照</p><h2 class="title">话题榜单独留档，后面可以直接喂给选题池</h2></div>
+                <p class="section-note">选题榜不混在爆款内容里，这里只看平台、业务线、关键词和排名，方便后面扩成自动选题提取。</p>
+            </div>
+            <section class="panel table-card" style="margin-bottom:18px;">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>抓取时间</th>
+                                <th>平台</th>
+                                <th>业务线</th>
+                                <th>关键词</th>
+                                <th>排名</th>
+                                <th>话题</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in topic_snapshots %}
+                                <tr>
+                                    <td>{{ item.crawl_time }}</td>
+                                    <td>{{ item.platform }}</td>
+                                    <td>{{ "健身" if item.business_line == "fitness" else "咖啡餐食" }}</td>
+                                    <td>{{ item.keyword }}</td>
+                                    <td>{{ item.rank_index }}</td>
+                                    <td>{{ item.topic_name }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="section-head">
+                <div><p class="kicker">对标账号库</p><h2 class="title">盯哪些账号、属于哪条业务线，这里留底</h2></div>
+                <p class="section-note">账号巡检和关键词采集是两条线，账号池要独立管理，后面才能按账号质量分层。</p>
+            </div>
+            <section class="panel table-card" style="margin-bottom:18px;">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>平台</th>
+                                <th>业务线</th>
+                                <th>账号名称</th>
+                                <th>标识</th>
+                                <th>状态</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in watch_accounts %}
+                                <tr>
+                                    <td>{{ item.platform }}</td>
+                                    <td>{{ "健身" if item.business_line == "fitness" else "咖啡餐食" }}</td>
+                                    <td>{{ item.account_name }}</td>
+                                    <td>{{ item.account_handle or "-" }}</td>
+                                    <td>{{ item.status }}</td>
+                                    <td>{{ item.notes or "-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="section-head">
+                <div><p class="kicker">任务台账</p><h2 class="title">每条关键词任务的状态都留档，失败也能回看</h2></div>
+                <p class="section-note">这里能看到是哪个平台、哪种采集类型、谁在跑、抓回了多少条，以及为什么失败。</p>
+            </div>
+            <section class="panel table-card">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>创建时间</th>
+                                <th>平台</th>
+                                <th>业务线</th>
+                                <th>类型</th>
+                                <th>关键词</th>
+                                <th>状态</th>
+                                <th>抓取数量</th>
+                                <th>执行机</th>
+                                <th>错误</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in crawl_jobs %}
+                                <tr>
+                                    <td>{{ job.created_at }}</td>
+                                    <td>{{ job.platform }}</td>
+                                    <td>{{ "健身" if job.business_line == "fitness" else "咖啡餐食" }}</td>
+                                    <td>{{ job.source_type }}</td>
+                                    <td>{{ job.keyword }}</td>
+                                    <td>{{ job.status }}</td>
+                                    <td>{{ job.items_ingested }}</td>
+                                    <td>{{ job.runner_name or "-" }}</td>
+                                    <td>{{ job.error_message or "-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </section>
+{% endblock %}

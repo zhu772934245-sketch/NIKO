@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教练团队 | LATTE运动健身</title>
+  <style>
+    :root{
+      --bg:#f6f1ee;
+      --card:#fffaf7;
+      --text:#2f2623;
+      --muted:#6f625b;
+      --brand:#b88972;
+      --line:#e9d8cf;
+      --soft:#f3e7e1;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.8;
+    }
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1160px;margin:0 auto;padding:0 24px}
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(246,241,238,.82);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(233,216,207,.8);
+    }
+    .nav{
+      min-height:74px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:.04em;
+    }
+    .nav-links{
+      display:flex;
+      gap:28px;
+      color:var(--muted);
+      font-size:15px;
+    }
+    .hero{
+      padding:72px 0 24px;
+    }
+    .eyebrow{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:var(--soft);
+      color:#8f6757;
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      margin-bottom:18px;
+    }
+    h1{
+      margin:0 0 16px;
+      font-size:52px;
+      line-height:1.15;
+      font-weight:600;
+    }
+    .lead{
+      max-width:820px;
+      font-size:18px;
+      color:var(--muted);
+      margin:0;
+    }
+    .list{
+      padding:18px 0 40px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:20px;
+    }
+    .coach-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:24px;
+      box-shadow:0 10px 28px rgba(80,55,45,.05);
+    }
+    .avatar{
+      width:100%;
+      aspect-ratio:4/4.6;
+      border-radius:22px;
+      background:linear-gradient(180deg,#dcc8bc 0%, #efe3dc 55%, #fffaf7 100%);
+      margin-bottom:18px;
+    }
+    .name{
+      font-size:28px;
+      font-weight:600;
+      margin:0 0 6px;
+    }
+    .role{
+      color:var(--brand);
+      font-size:15px;
+      margin-bottom:14px;
+    }
+    .tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .tag{
+      padding:7px 12px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid var(--line);
+      color:#7a6961;
+      font-size:13px;
+    }
+    .section-title{
+      font-size:14px;
+      color:#8f6757;
+      margin:14px 0 6px;
+      letter-spacing:.08em;
+    }
+    .desc{
+      color:var(--muted);
+      font-size:15px;
+      margin:0;
+    }
+    .bottom{
+      padding:0 0 42px;
+    }
+    .bottom-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:28px;
+    }
+    .bottom-card h2{
+      margin:0 0 12px;
+      font-size:30px;
+      font-weight:600;
+    }
+    .bottom-card p{
+      margin:0;
+      color:var(--muted);
+      font-size:17px;
+    }
+    .btns{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-top:22px;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:14px 22px;
+      border-radius:16px;
+      font-size:15px;
+      border:1px solid transparent;
+      transition:.2s ease;
+    }
+    .btn-primary{
+      background:var(--brand);
+      color:#fff;
+    }
+    .btn-secondary{
+      background:#fff;
+      color:#8f6757;
+      border-color:var(--line);
+    }
+    footer{
+      padding:42px 0 32px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    @media (max-width:980px){
+      .nav{flex-direction:column;justify-content:center;padding:14px 0}
+      .nav-links{gap:16px;flex-wrap:wrap;justify-content:center}
+      h1{font-size:40px}
+      .list{grid-template-columns:1fr}
+      .hero{padding:52px 0 20px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">LATTE运动健身</div>
+      <nav class="nav-links">
+        <a href="/">首页</a>
+        <a href="/about">关于我们</a>
+        <a href="/coaches">教练团队</a>
+        <a href="/contact">联系我们</a>
+        <a href="/birthday">生日页</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Coach Team</div>
+      <h1>教练团队</h1>
+      <p class="lead">
+        每一位教练，都有自己的训练风格与擅长方向。
+        我们希望专业是清晰的，表达是温和的，陪伴是真实的。
+      </p>
+    </section>
+
+    <section class="list">
+      <article class="coach-card">
+        <div class="avatar"></div>
+        <h2 class="name">雯雯</h2>
+        <div class="role">私教教练</div>
+        <div class="tags">
+          <span class="tag">女性塑形</span>
+          <span class="tag">体态改善</span>
+          <span class="tag">减脂训练</span>
+        </div>
+        <div class="section-title">个人风格</div>
+        <p class="desc">细致、耐心、稳定，重视训练体验与动作质量。</p>
+        <div class="section-title">简介</div>
+        <p class="desc">
+          擅长围绕女性训练需求进行更细致的训练安排，关注线条变化，也关注身体感受，
+          希望帮助学员在更舒服的状态下看见变化。
+        </p>
+      </article>
+
+      <article class="coach-card">
+        <div class="avatar"></div>
+        <h2 class="name">教练姓名</h2>
+        <div class="role">私教教练</div>
+        <div class="tags">
+          <span class="tag">臀腿塑形</span>
+          <span class="tag">腰腹训练</span>
+          <span class="tag">专项提升</span>
+        </div>
+        <div class="section-title">个人风格</div>
+        <p class="desc">请填写教练风格标签，例如：稳定、专业、有耐心。</p>
+        <div class="section-title">简介</div>
+        <p class="desc">
+          请填写教练简介，用于展示擅长方向、带课特点以及更适合什么类型的学员。
+        </p>
+      </article>
+
+      <article class="coach-card">
+        <div class="avatar"></div>
+        <h2 class="name">教练姓名</h2>
+        <div class="role">体态 / 普拉提教练</div>
+        <div class="tags">
+          <span class="tag">体态调整</span>
+          <span class="tag">普拉提</span>
+          <span class="tag">恢复训练</span>
+        </div>
+        <div class="section-title">个人风格</div>
+        <p class="desc">请填写教练风格标签，例如：温和、清晰、注重细节。</p>
+        <div class="section-title">简介</div>
+        <p class="desc">
+          请填写教练简介，用于展示课程方向、服务人群以及训练中的优势特点。
+        </p>
+      </article>
+    </section>
+
+    <section class="bottom">
+      <div class="bottom-card">
+        <h2>持续补充中</h2>
+        <p>
+          后续你可以继续往这里添加更多教练信息、头像、擅长方向和课程风格，
+          让团队页更完整，也更贴近你们真实的品牌呈现。
+        </p>
+        <div class="btns">
+          <a class="btn btn-primary" href="/contact">联系我们</a>
+          <a class="btn btn-secondary" href="/birthday">查看生日页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      LATTE运动健身 · 教练团队页
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block hero_media %}
+    <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1600&q=80" alt="LATTE 内容中心" />
+{% endblock %}
+{% block hero_eyebrow %}内容中心只管样本、选题、待拍和草稿。{% endblock %}
+{% block hero_title %}内容模块单独成页，拍什么、抄什么、发什么都在这里。{% endblock %}
+{% block hero_lead %}这页只保留内容相关的功能：今日待拍、内容 ROI、外部样本、可借鉴选题和已经能直接拿去拍的草稿。按钮点进来以后，不会再被营收和运营表单打断。{% endblock %}
+{% block hero_actions %}
+    <a class="btn primary" href="/operations-center">去运营中心回填数据</a>
+    <a class="btn ghost" href="/growth-machine">回看增长蓝图</a>
+{% endblock %}
+{% block hero_metrics %}
+    <div class="metric"><div class="label">今日待拍</div><div class="value">{{ today_shoots|length }}</div><div class="note">已经排上今天时段的内容条数。</div></div>
+    <div class="metric"><div class="label">草稿池</div><div class="value">{{ content_drafts|length }}</div><div class="note">当前可继续筛选和分发的草稿数量。</div></div>
+    <div class="metric"><div class="label">样本池</div><div class="value">{{ viral_items|length }}</div><div class="note">今天还能继续拆解的外部样本。</div></div>
+    <div class="metric"><div class="label">ROI 类别</div><div class="value">{{ roi_cards|length }}</div><div class="note">已计算出优先级的题材类别数。</div></div>
+{% endblock %}
+
+{% block content %}
+    <section class="band">
+        <div class="shell">
+            <div class="section-head">
+                <div><p class="kicker">今日待拍</p><h2 class="title">今天先拍哪几条，顺序已经排好</h2></div>
+                <p class="section-note">打开内容中心，第一眼就应该知道今天该先拍什么，而不是重新翻草稿。</p>
+            </div>
+            {% if today_shoots %}
+                <div class="shoot-grid">
+                    {% for item in today_shoots %}
+                        <article class="panel shoot-card">
+                            <div class="shoot-slot">{{ item.slot }}</div>
+                            <h3 class="shoot-title">{{ item.title }}</h3>
+                            <div class="shoot-meta">
+                                <span class="tag accent">{{ item.platform }}</span>
+                                <span class="tag teal">{{ item.hook_type }}</span>
+                                <span class="tag gold">{{ item.coach }}</span>
+                            </div>
+                            <p class="copy">拍摄重点：{{ item.focus }}。先拍首屏钩子，再补动作说明和评论区收口。</p>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">今天待拍区还是空的。先跑一轮生成，这里就会自动出现拍摄排班。</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="shell">
+            <div class="section-head">
+                <div><p class="kicker">内容 ROI</p><h2 class="title">哪些题材值得继续加码，这页直接排出来</h2></div>
+                <p class="section-note">不要平均用力。这里根据样本互动和预估转化，把更值得继续拍的题材排在前面。</p>
+            </div>
+            {% if roi_cards %}
+                <div class="roi-grid">
+                    {% for item in roi_cards %}
+                        <article class="panel roi-card">
+                            <div class="feed-topline">
+                                <span class="tag accent">{{ item.category }}</span>
+                                <span class="tag plain">{{ item.samples }} 个样本</span>
+                            </div>
+                            <div class="roi-score">{{ item.roi_score }}</div>
+                            <div class="roi-copy">ROI 指数</div>
+                            <div class="roi-meta">
+                                <span class="tag teal">预计线索 {{ item.estimated_leads }}</span>
+                                <span class="tag gold">预计营收 {{ item.estimated_revenue }}</span>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">先积累一些真实样本，ROI 区才会开始给出题材优先级。</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="shell">
+            <div class="section-head">
+                <div><p class="kicker">样本池</p><h2 class="title">外部世界里哪些内容值得借鉴，集中放这里</h2></div>
+                <p class="section-note">内容中心要先看外部验证过的东西，再决定内部怎么改写和拍摄。</p>
+            </div>
+            <div class="work-grid">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div><h3 class="panel-title">爆款采集库</h3><div class="panel-sub">按借鉴价值排序</div></div>
+                        <span class="tag accent">{{ viral_items|length }} 条</span>
+                    </div>
+                    <div class="list">
+                        {% if viral_items %}
+                            {% for item in viral_items %}
+                                <article class="feed-item">
+                                    <div class="rank">{{ "%02d" % loop.index }}</div>
+                                    <div>
+                                        <div class="feed-topline">
+                                            <span class="tag accent">{{ item.category }}</span>
+                                            <span class="tag teal">{{ item.platform }}</span>
+                                        </div>
+                                        <div class="feed-title">{{ item.title }}</div>
+                                        <div class="feed-meta">
+                                            <span>点赞 {{ item.likes }}</span>
+                                            <span>评论 {{ item.comments }}</span>
+                                            <span>{{ item.author or "待补作者" }}</span>
+                                        </div>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty">现在还没有样本。先跑一轮采集或演示流水线，这里就会更新。</div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <aside class="side-stack">
+                    <section class="panel visual">
+                        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=80" alt="内容拍摄与复盘" />
+                        <div class="visual-copy">
+                            <h3 class="visual-title">先把内容排出来，再让团队去执行</h3>
+                            <p class="copy">内容中心应该帮你减少犹豫，不是增加选择困难。打开页面，就知道该抄什么、拍什么、改什么。</p>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-head">
+                            <div><h3 class="panel-title">值得优先拆解的样本</h3><div class="panel-sub">高互动样本，优先看</div></div>
+                        </div>
+                        <div class="queue">
+                            {% for item in top_sources %}
+                                <div class="queue-item">
+                                    <div class="queue-count">{{ loop.index }}</div>
+                                    <div>
+                                        <div class="feed-title">{{ item.title }}</div>
+                                        <div class="small">{{ item.category }} · {{ item.platform }} · 点赞 {{ item.likes }} · 评论 {{ item.comments }}</div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="shell">
+            <div class="section-head">
+                <div><p class="kicker">草稿池</p><h2 class="title">已经能拿去拍的内容草稿，集中沉在这一页</h2></div>
+                <p class="section-note">这里是拍摄和执行前的最后一层。草稿不只是顺，要能接住评论、私信和门店转化动作。</p>
+            </div>
+            {% if content_drafts %}
+                <div class="draft-grid">
+                    {% for item in content_drafts %}
+                        <article class="panel draft-card">
+                            <div class="draft-head">
+                                <div>
+                                    <div class="feed-topline">
+                                        <span class="tag gold">{{ item.status }}</span>
+                                        <span class="tag teal">{{ item.platform }}</span>
+                                        <span class="tag plain">{{ "健身" if item.extra.get("business_line") == "fitness" else ("咖啡餐食" if item.extra.get("business_line") == "coffee_food" else "待识别业务线") }}</span>
+                                    </div>
+                                    <h3 class="draft-title">{{ item.title_options[0] if item.title_options else item.hook }}</h3>
+                                </div>
+                                <span class="tag accent">{{ item.category }}</span>
+                            </div>
+                            <div class="copy">
+                                <strong>开头：</strong>{{ item.hook }}<br /><br />
+                                <strong>主体：</strong>{{ item.body }}<br /><br />
+                                <strong>收口：</strong>{{ item.ending }}
+                            </div>
+                            <div class="draft-tags">
+                                {% for tag in item.tags %}
+                                    <span class="tag teal">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="actions" style="margin-top:16px;">
+                                <a class="btn soft" href="/operations-center?draft_id={{ item.id }}&task_name=发布短视频&business_line={{ item.extra.get('business_line', '') }}">带入运营表单</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">草稿池还没有内容。先跑一轮生成，这里就会开始出现可用脚本。</div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

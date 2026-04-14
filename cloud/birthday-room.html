@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LATTE 生日祝福房间</title>
+  <style>
+    :root{
+      --bg:#f6f1ee;
+      --card:#fffaf7;
+      --text:#3a2e2a;
+      --muted:#8b7464;
+      --brand:#b88972;
+      --line:#eadbd2;
+      --soft:#f3e7e1;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+
+    body{
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+      color:var(--text);
+      overflow-x:hidden;
+      background:
+        radial-gradient(circle at top right, rgba(216,180,160,.22), transparent 24%),
+        radial-gradient(circle at left bottom, rgba(196,160,140,.10), transparent 30%),
+        linear-gradient(180deg, #fbf7f4 0%, #f6f1ee 100%);
+    }
+
+    .ambient{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:0;
+    }
+
+    .glow{
+      position:absolute;
+      border-radius:50%;
+      filter:blur(50px);
+      opacity:.34;
+      animation:floatGlow 12s ease-in-out infinite;
+    }
+
+    .glow.g1{
+      width:260px;height:260px;
+      background:rgba(255,227,212,.78);
+      left:6%;top:6%;
+    }
+    .glow.g2{
+      width:300px;height:300px;
+      background:rgba(255,244,234,.82);
+      right:4%;top:18%;
+      animation-delay:2s;
+    }
+    .glow.g3{
+      width:260px;height:260px;
+      background:rgba(240,221,212,.72);
+      left:20%;bottom:0%;
+      animation-delay:4s;
+    }
+
+    @keyframes floatGlow{
+      0%,100%{transform:translateY(0) translateX(0) scale(1)}
+      50%{transform:translateY(-18px) translateX(10px) scale(1.05)}
+    }
+
+    .sparkle-layer{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:1;
+      overflow:hidden;
+    }
+
+    .sparkle{
+      position:absolute;
+      top:-30px;
+      opacity:.8;
+      animation:falling linear forwards;
+      filter:drop-shadow(0 4px 8px rgba(0,0,0,.06));
+      user-select:none;
+    }
+
+    @keyframes falling{
+      0%{
+        transform:translateY(-30px) translateX(0) rotate(0deg);
+        opacity:0;
+      }
+      15%{opacity:.8}
+      100%{
+        transform:translateY(110vh) translateX(80px) rotate(220deg);
+        opacity:0;
+      }
+    }
+
+    .container{
+      position:relative;
+      z-index:2;
+      max-width:1040px;
+      margin:0 auto;
+      padding:30px 20px 60px;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      background:rgba(255,255,255,.84);
+      border:1px solid rgba(255,255,255,.68);
+      backdrop-filter:blur(12px);
+      border-radius:34px;
+      box-shadow:0 18px 50px rgba(80,55,45,.08);
+      padding:34px 26px 28px;
+      text-align:center;
+      margin-bottom:24px;
+    }
+
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:auto -10% -30% -10%;
+      height:180px;
+      background:radial-gradient(circle, rgba(255,241,233,.85) 0%, rgba(255,241,233,0) 70%);
+      pointer-events:none;
+    }
+
+    .eyebrow{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:var(--soft);
+      color:#8f6757;
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      margin-bottom:14px;
+    }
+
+    h1{
+      margin:0 0 12px;
+      font-size:36px;
+      line-height:1.3;
+      font-weight:600;
+    }
+
+    .sub{
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.9;
+      max-width:720px;
+      margin:0 auto;
+    }
+
+    .birthday-tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
+      margin-top:16px;
+    }
+
+    .birthday-tag{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:8px 14px;
+      font-size:13px;
+      color:#7a6457;
+      box-shadow:0 8px 18px rgba(80,55,45,.05);
+    }
+
+    .toolbar{
+      margin-top:18px;
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .toolbar a,
+    .toolbar button{
+      text-decoration:none;
+      border:none;
+      border-radius:14px;
+      padding:11px 16px;
+      background:#fff;
+      border:1px solid var(--line);
+      color:var(--text);
+      cursor:pointer;
+      font-size:14px;
+      box-shadow:0 4px 14px rgba(80,55,45,.04);
+    }
+
+    .toolbar .music{
+      background:linear-gradient(135deg,#b88972 0%, #9d7463 100%);
+      color:#fff;
+      border:none;
+    }
+
+    .section{
+      margin-top:22px;
+    }
+
+    .panel{
+      background:rgba(255,255,255,.84);
+      border:1px solid rgba(255,255,255,.68);
+      backdrop-filter:blur(10px);
+      border-radius:28px;
+      padding:22px;
+      box-shadow:0 12px 30px rgba(80,55,45,.06);
+    }
+
+    .section-title{
+      font-size:22px;
+      margin:0 0 8px;
+      font-weight:600;
+    }
+
+    .section-desc{
+      margin:0 0 16px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.8;
+    }
+
+    .company-letter{
+      position:relative;
+      background:linear-gradient(180deg, #f7ece5 0%, #f3e3da 100%);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:16px;
+      overflow:hidden;
+      box-shadow:0 10px 24px rgba(80,55,45,.05);
+    }
+
+    .letter-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    .mark{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      letter-spacing:.2em;
+      text-transform:uppercase;
+      color:#9d7362;
+    }
+
+    .letter-seal{
+      width:40px;
+      height:40px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#fff7f2;
+      border:1px solid rgba(234,219,210,.95);
+      box-shadow:0 4px 10px rgba(80,55,45,.06);
+      font-size:18px;
+    }
+
+    .letter-paper{
+      background:linear-gradient(180deg, #fffdfb 0%, #fff8f4 100%);
+      border:1px solid rgba(234,219,210,.95);
+      border-radius:18px;
+      padding:18px 18px 20px;
+      color:#5f4f4a;
+      line-height:1.95;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+      transform-origin:top center;
+      animation:letterOpen .9s ease both;
+    }
+
+    @keyframes letterOpen{
+      0%{
+        opacity:0;
+        transform:perspective(800px) rotateX(-24deg) translateY(-10px);
+      }
+      100%{
+        opacity:1;
+        transform:perspective(800px) rotateX(0deg) translateY(0);
+      }
+    }
+
+    #skyArea{
+      position:relative;
+      min-height:280px;
+      overflow:hidden;
+      border-radius:24px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,.78), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.78), rgba(243,231,225,.86));
+      border:1px solid var(--line);
+    }
+
+    .wish-orb{
+      position:absolute;
+      left:0;
+      top:0;
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(234,219,210,.95);
+      box-shadow:0 10px 22px rgba(0,0,0,.05);
+      cursor:pointer;
+      user-select:none;
+      animation:skyFloat linear forwards;
+      backdrop-filter:blur(10px);
+      overflow:hidden;
+      transform-origin:center;
+    }
+
+    .wish-orb::after{
+      content:"";
+      position:absolute;
+      inset:6px;
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,0) 55%);
+      pointer-events:none;
+    }
+
+    .wish-orb .orb-icon{
+      position:relative;
+      z-index:2;
+      font-size:20px;
+      filter:drop-shadow(0 2px 6px rgba(0,0,0,.08));
+    }
+
+    .wish-orb.bursting{
+      animation:none !important;
+      transform:scale(1.25);
+      box-shadow:0 0 0 10px rgba(255,240,230,.3), 0 0 30px rgba(255,221,200,.55);
+      transition:transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    @keyframes skyFloat{
+      0%{
+        transform:translateY(30px) translateX(0) scale(.9);
+        opacity:0;
+      }
+      10%{opacity:1}
+      90%{opacity:1}
+      100%{
+        transform:translateY(-280px) translateX(55px) scale(1.06);
+        opacity:0;
+      }
+    }
+
+    .burst-particle{
+      position:absolute;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:rgba(255,230,210,.95);
+      pointer-events:none;
+      box-shadow:0 0 12px rgba(255,210,185,.7);
+      animation:burstOut .7s ease-out forwards;
+    }
+
+    @keyframes burstOut{
+      0%{
+        transform:translate(0,0) scale(1);
+        opacity:1;
+      }
+      100%{
+        transform:translate(var(--dx), var(--dy)) scale(.2);
+        opacity:0;
+      }
+    }
+
+    .message-box{
+      margin-top:18px;
+      min-height:64px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      padding:14px 18px;
+      border-radius:18px;
+      background:#fff;
+      border:1px solid var(--line);
+      color:#7a6457;
+      font-size:14px;
+      line-height:1.85;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+
+    .message-box.pop{
+      transform:scale(1.02);
+      box-shadow:0 10px 22px rgba(80,55,45,.08);
+    }
+
+    .wish-box{
+      margin-top:18px;
+    }
+
+    textarea{
+      width:100%;
+      min-height:104px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      padding:14px;
+      background:#fff;
+      font-family:inherit;
+      font-size:14px;
+      resize:vertical;
+      color:var(--text);
+      outline:none;
+    }
+
+    textarea:focus{
+      border-color:#d3b3a4;
+      box-shadow:0 0 0 3px rgba(184,137,114,.10);
+    }
+
+    .actions{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .hint{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .btn-primary{
+      border:none;
+      padding:11px 18px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#b88972 0%, #9d7463 100%);
+      color:#fff;
+      cursor:pointer;
+      font-size:14px;
+      box-shadow:0 8px 18px rgba(120,90,75,.12);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    .wish-list{
+      display:grid;
+      gap:12px;
+    }
+
+    .wish-item{
+      background:#fff;
+      padding:14px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      font-size:14px;
+      line-height:1.85;
+      box-shadow:0 8px 18px rgba(80,55,45,.04);
+    }
+
+    .wish-item .from{
+      font-weight:700;
+      margin-bottom:4px;
+    }
+
+    .wish-item .time{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+    }
+
+    .redeem{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:18px;
+      line-height:1.9;
+      box-shadow:0 8px 18px rgba(80,55,45,.04);
+    }
+
+    .redeem-title{
+      font-size:18px;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .empty{
+      text-align:center;
+      padding:24px;
+      border:1px dashed var(--line);
+      border-radius:18px;
+      color:var(--muted);
+      background:#fff;
+    }
+
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+      h1{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+</div>
+
+<div class="sparkle-layer" id="sparkleLayer"></div>
+
+<div class="container">
+  <section class="hero">
+    <div class="eyebrow">Birthday Room</div>
+    <h1 id="title">生日祝福房间</h1>
+    <p class="sub" id="subText">今天，我们一起把温柔和祝福送给寿星。</p>
+
+    <div class="birthday-tags hidden" id="birthdayTags"></div>
+
+    <div class="toolbar">
+      <a href="/staff-home.html">返回员工首页</a>
+      <button onclick="location.reload()">刷新页面</button>
+      <button class="music" id="musicBtn">🎵 播放音乐</button>
+    </div>
+  </section>
+
+  <div id="noBirthdayBox" class="panel hidden">
+    <div class="empty">今天暂无寿星。等到特别的那一天，这里会自动亮起。</div>
+  </div>
+
+  <div id="birthdayContent" class="hidden">
+    <section class="section">
+      <div class="panel">
+        <h2 class="section-title">💌 公司送给今日寿星的话</h2>
+        <p class="section-desc">这一段祝福，所有姐妹都可以看到。</p>
+
+        <div class="company-letter" id="companyLetter">
+          <div class="letter-top">
+            <div class="mark">✦ LATTE BLESSING</div>
+            <div class="letter-seal">💌</div>
+          </div>
+          <div class="letter-paper">
+            <div id="companyBlessingText">愿今天的你，被认真庆祝，也被温柔看见。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <h2 class="section-title">✨ 祝福漫天飞</h2>
+        <p class="section-desc">小星星、信封、花朵和心意会轻轻飘起来。点开它们，会发光、散开，再露出一句温柔祝福。</p>
+        <div id="skyArea"></div>
+        <div class="message-box" id="messageBox">点击上方飘动的小心意，拆开一句祝福。</div>
+
+        <div class="wish-box">
+          <textarea id="wishInput" placeholder="写下一句祝福，留给今天的寿星..."></textarea>
+          <div class="actions">
+            <div class="hint">每位员工都可以留下自己的祝福。</div>
+            <button class="btn-primary" onclick="submitWish()">送出祝福</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section grid">
+      <div class="panel">
+        <h2 class="section-title">🌷 祝福墙</h2>
+        <p class="section-desc">今天收到的全部祝福，都会留在这里。</p>
+        <div class="wish-list" id="wishList"></div>
+      </div>
+
+      <div class="panel">
+        <div id="redeemPublicBox">
+          <h2 class="section-title">🎁 今日礼物</h2>
+          <p class="section-desc">这是寿星专属页面的公开内容，所有姐妹都可以一起见证这份仪式感。</p>
+          <div class="redeem">
+            <div>愿今天的你，被认真对待，也被温柔看见。</div>
+            <div>礼物已准备好，等待寿星本人领取。</div>
+          </div>
+        </div>
+
+        <div id="redeemOwnerBox" class="hidden" style="margin-top:18px;">
+          <h2 class="section-title">🔒 寿星专属</h2>
+          <p class="section-desc">以下内容仅今天的寿星本人可见。</p>
+          <div class="redeem">
+            <div class="redeem-title">专属核销码</div>
+            <div id="redeemCode">LATTE-2026</div>
+            <div>领取说明：请向店长或前台出示此页面完成核销。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<audio id="bgMusic" loop playsinline webkit-playsinline>
+  <source src="/648760097.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const currentUser = JSON.parse(localStorage.getItem("latte_staff_user"));
+  if (!currentUser) {
+    location.href = "/staff-login.html";
+  }
+
+  const staffList = [
+    { name:"雯雯", store:"学士店", role:"私教教练", birthday:"2000-03-30", birthdayType:"lunar", lunarBirthdayThisYear:"2026-03-30", redeemCode:"LATTE-WW-2026" },
+    { name:"小米", store:"阳光店", role:"明星教练", birthday:"1994-05-29", birthdayType:"lunar", lunarBirthdayThisYear:"2026-06-04", redeemCode:"LATTE-XM-2026" },
+    { name:"任洁", store:"阳光店", role:"健身教练", birthday:"1999-08-09", birthdayType:"solar", lunarBirthdayThisYear:"", redeemCode:"LATTE-RJ-2026" },
+    { name:"刘娟", store:"阳光店", role:"健身教练", birthday:"1999-09-07", birthdayType:"lunar", lunarBirthdayThisYear:"2026-09-07", redeemCode:"LATTE-LJ-2026" },
+    { name:"孙劲峰", store:"学士店", role:"健身教练", birthday:"1998-12-02", birthdayType:"solar", lunarBirthdayThisYear:"", redeemCode:"LATTE-SJF-2026" },
+    { name:"琳达", store:"学士店", role:"健身教练", birthday:"1997-04-29", birthdayType:"solar", lunarBirthdayThisYear:"", redeemCode:"LATTE-LINDA-2026" },
+    { name:"化润乾", store:"学士店", role:"店长助理", birthday:"2000-11-20", birthdayType:"solar", lunarBirthdayThisYear:"", redeemCode:"LATTE-HRQ-2026" },
+    { name:"AMBER", store:"学士店", role:"董事长", birthday:"1984-09-18", birthdayType:"lunar", lunarBirthdayThisYear:"2026-12-02", redeemCode:"LATTE-AMBER-2026" },
+    { name:"NIKO", store:"阳光店", role:"运营主管", birthday:"1996-04-01", birthdayType:"solar", lunarBirthdayThisYear:"", redeemCode:"LATTE-NIKO-2026" }
+  ];
+
+  const today = new Date();
+
+  function getReminderBirthdayDate(item) {
+    if (item.birthdayType === "lunar" && item.lunarBirthdayThisYear) {
+      return item.lunarBirthdayThisYear;
+    }
+    return item.birthday;
+  }
+
+  function isBirthdayToday(item) {
+    const dateString = getReminderBirthdayDate(item);
+    if (!dateString) return false;
+    const d = new Date(dateString);
+    if (Number.isNaN(d.getTime())) return false;
+    return d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+  }
+
+  const TEST_TODAY_BIRTHDAY = "";
+
+  const birthdayOwners = TEST_TODAY_BIRTHDAY
+    ? staffList.filter(item => item.name === TEST_TODAY_BIRTHDAY)
+    : staffList.filter(isBirthdayToday);
+
+  const currentBirthdayOwner =
+    birthdayOwners.find(item => item.name === currentUser.name) || null;
+
+  const titleEl = document.getElementById("title");
+  const subTextEl = document.getElementById("subText");
+  const birthdayTagsEl = document.getElementById("birthdayTags");
+  const noBirthdayBox = document.getElementById("noBirthdayBox");
+  const birthdayContent = document.getElementById("birthdayContent");
+  const redeemOwnerBox = document.getElementById("redeemOwnerBox");
+  const redeemCodeEl = document.getElementById("redeemCode");
+  const messageBox = document.getElementById("messageBox");
+  const wishListEl = document.getElementById("wishList");
+  const companyBlessingText = document.getElementById("companyBlessingText");
+  const skyArea = document.getElementById("skyArea");
+
+  const bgMusic = document.getElementById("bgMusic");
+  const musicBtn = document.getElementById("musicBtn");
+
+  let orbTimer = null;
+  let sparkleTimer = null;
+
+  const blessingPool = [
+    "愿你被温柔看见。",
+    "新一岁继续闪闪发光。",
+    "今天的快乐，请你放心收下。",
+    "愿你被爱，也被理解。",
+    "愿你这一年平安、明亮、自由。",
+    "今天，请做被认真祝福的人。",
+    "愿你的生活，慢慢向好。",
+    "愿你拥有被偏爱的底气。",
+    "愿你在新的一岁里，继续温柔而坚定。",
+    "今天的你，值得很多很多祝福。"
+  ];
+
+  const orbIcons = ["✦","💌","❀","♡","☁","✨"];
+
+  function getWishStorageKey() {
+    const todayKey = `${today.getFullYear()}_${today.getMonth() + 1}_${today.getDate()}`;
+    return `latte_birthday_wishes_${todayKey}`;
+  }
+
+  function loadWishes() {
+    const raw = localStorage.getItem(getWishStorageKey());
+    if (!raw) return [];
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+
+  function saveWishes(wishes) {
+    localStorage.setItem(getWishStorageKey(), JSON.stringify(wishes));
+  }
+
+  function formatTime(timeString) {
+    const d = new Date(timeString);
+    if (Number.isNaN(d.getTime())) return "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${y}.${m}.${day} ${hh}:${mm}`;
+  }
+
+  function renderBirthdayTags() {
+    if (!birthdayOwners.length) {
+      birthdayTagsEl.classList.add("hidden");
+      return;
+    }
+    birthdayTagsEl.classList.remove("hidden");
+    birthdayTagsEl.innerHTML = birthdayOwners.map(item => `
+      <div class="birthday-tag">${item.name} · ${item.role} · ${item.store}</div>
+    `).join("");
+  }
+
+  function renderCompanyBlessing() {
+    if (!birthdayOwners.length) return;
+    const names = birthdayOwners.map(item => item.name).join("、");
+    companyBlessingText.textContent =
+      `今天，公司也想把这份祝福送给 ${names}。谢谢你在 LATTE 的投入与陪伴，愿你在新的一岁里依然明亮、自由、被珍惜，也愿你继续把温柔和力量带给身边的人。`;
+  }
+
+  function renderWishes() {
+    if (!birthdayOwners.length) return;
+    const wishes = loadWishes();
+
+    if (!wishes.length) {
+      wishListEl.innerHTML = `<div class="empty">还没有人留下祝福，你可以成为第一个。</div>`;
+      return;
+    }
+
+    wishListEl.innerHTML = wishes.map(item => `
+      <div class="wish-item">
+        <div class="from">${item.from}</div>
+        <div>${item.message}</div>
+        <div class="time">${formatTime(item.time)}</div>
+      </div>
+    `).join("");
+  }
+
+  function submitWish() {
+    if (!birthdayOwners.length) return;
+    const input = document.getElementById("wishInput");
+    const text = input.value.trim();
+
+    if (!text) {
+      alert("先写一句祝福再发送。");
+      return;
+    }
+
+    const wishes = loadWishes();
+    wishes.unshift({
+      from: currentUser.name || "匿名员工",
+      message: text,
+      time: new Date().toISOString()
+    });
+
+    saveWishes(wishes);
+    input.value = "";
+    renderWishes();
+    revealMessage("你的祝福已经轻轻飞到了寿星身边。");
+  }
+
+  window.submitWish = submitWish;
+
+  function revealMessage(text) {
+    messageBox.textContent = text;
+    messageBox.classList.remove("pop");
+    void messageBox.offsetWidth;
+    messageBox.classList.add("pop");
+    setTimeout(() => messageBox.classList.remove("pop"), 280);
+  }
+
+  function createBurst(x, y) {
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement("span");
+      p.className = "burst-particle";
+      p.style.left = `${x}px`;
+      p.style.top = `${y}px`;
+      const angle = (Math.PI * 2 * i) / 12;
+      const distance = 26 + Math.random() * 26;
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance;
+      p.style.setProperty("--dx", `${dx}px`);
+      p.style.setProperty("--dy", `${dy}px`);
+      skyArea.appendChild(p);
+      setTimeout(() => p.remove(), 750);
+    }
+  }
+
+  function createWishOrb() {
+    const orb = document.createElement("div");
+    orb.className = "wish-orb";
+    orb.style.left = `${Math.random() * 74 + 4}%`;
+    orb.style.bottom = `-12px`;
+    orb.style.animationDuration = `${5 + Math.random() * 3}s`;
+
+    const icon = document.createElement("div");
+    icon.className = "orb-icon";
+    icon.textContent = orbIcons[Math.floor(Math.random() * orbIcons.length)];
+    orb.appendChild(icon);
+
+    orb.addEventListener("click", () => {
+      const rect = orb.getBoundingClientRect();
+      const areaRect = skyArea.getBoundingClientRect();
+      const x = rect.left - areaRect.left + rect.width / 2;
+      const y = rect.top - areaRect.top + rect.height / 2;
+
+      orb.classList.add("bursting");
+
+      const msg = blessingPool[Math.floor(Math.random() * blessingPool.length)];
+      revealMessage(msg);
+
+      setTimeout(() => {
+        createBurst(x, y);
+        orb.style.opacity = "0";
+      }, 120);
+
+      setTimeout(() => orb.remove(), 260);
+    });
+
+    skyArea.appendChild(orb);
+    setTimeout(() => orb.remove(), 8500);
+  }
+
+  function startWishSky() {
+    if (orbTimer) clearInterval(orbTimer);
+    createWishOrb();
+    orbTimer = setInterval(createWishOrb, 760);
+  }
+
+  function spawnSparkle() {
+    const layer = document.getElementById("sparkleLayer");
+    const el = document.createElement("span");
+    el.className = "sparkle";
+    el.textContent = Math.random() > 0.5 ? "✦" : "❀";
+    el.style.left = `${Math.random() * 100}%`;
+    el.style.animationDuration = `${6 + Math.random() * 4}s`;
+    el.style.fontSize = `${14 + Math.random() * 10}px`;
+    el.style.opacity = `${0.45 + Math.random() * 0.35}`;
+    layer.appendChild(el);
+
+    setTimeout(() => el.remove(), 10500);
+  }
+
+  function startSparkles() {
+    if (sparkleTimer) clearInterval(sparkleTimer);
+    for (let i = 0; i < 10; i++) {
+      setTimeout(spawnSparkle, i * 260);
+    }
+    sparkleTimer = setInterval(spawnSparkle, 700);
+  }
+
+  async function tryPlayMusic() {
+    try {
+      await bgMusic.play();
+      musicBtn.textContent = "🎵 暂停音乐";
+    } catch (e) {
+      musicBtn.textContent = "🎵 点击播放音乐";
+    }
+  }
+
+  musicBtn.addEventListener("click", async () => {
+    if (bgMusic.paused) {
+      try {
+        await bgMusic.play();
+        musicBtn.textContent = "🎵 暂停音乐";
+      } catch (e) {
+        musicBtn.textContent = "🎵 点击播放音乐";
+      }
+    } else {
+      bgMusic.pause();
+      musicBtn.textContent = "🎵 播放音乐";
+    }
+  });
+
+  function initPage() {
+    if (!birthdayOwners.length) {
+      titleEl.textContent = "生日祝福房间";
+      subTextEl.textContent = "今天暂时没有寿星，这里会在特别的那一天自动开启。";
+      noBirthdayBox.classList.remove("hidden");
+      birthdayContent.classList.add("hidden");
+      return;
+    }
+
+    const names = birthdayOwners.map(item => item.name).join("、");
+
+    titleEl.textContent = `今天，我们一起为 ${names} 送上祝福`;
+    subTextEl.textContent = `${names} 的生日房间已经打开。愿今天像很多很多温柔的小心意，轻轻朝寿星飞过去。`;
+
+    noBirthdayBox.classList.add("hidden");
+    birthdayContent.classList.remove("hidden");
+
+    renderBirthdayTags();
+    renderCompanyBlessing();
+
+    if (currentBirthdayOwner) {
+      redeemOwnerBox.classList.remove("hidden");
+      redeemCodeEl.textContent = currentBirthdayOwner.redeemCode || "LATTE-2026";
+    }
+
+    renderWishes();
+    startWishSky();
+    startSparkles();
+    tryPlayMusic();
+  }
+
+  initPage();
+</script>
+</body>
+</html>

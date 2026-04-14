@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+
+# Runtime logs and temp
+logs/
+*.log
+tmp/
+tmp_*/
+tmp-*/
+*.tmp
+
+# Local browser/session state
+browser_data/
+browser_data_dianping/
+screenshots/
+server_downloads/
+
+# Generated business outputs
+output/
+runtime/
+wjx_data_tool/data/raw_exports/
+wjx_data_tool/data/snapshots/
+wjx_data_tool/data/increments/
+course_hours_fetch/output/
+
+# Local backups and quarantines
+backups/
+quarantine/
+
+# Local secrets and machine-only settings
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Business data (generated, not source)
+cloud/data/
+cloud/reports/
+wjx_data_tool/data/master/
+client_appointments.json
+cloud_parse_results.json
+reparse_results.json
+reparse_deduped.json
+tmp_tasks_updated.json
+server_tasks_meta.json
+temp/
+
+# Misc generated text outputs
+@AutomationLog.txt
+validate_output.txt
+reparse_check.txt
+reparse_deduped_view.txt
+reparse_summary.txt

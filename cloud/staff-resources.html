@@ -1,0 +1,379 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LATTE 新增资源看板</title>
+<style>
+:root{--bg:#f6f1ee;--card:#fffaf7;--text:#2f2623;--muted:#7b6d66;--line:#ead9cf;--brand:#b98367;--brand2:#7d8fa3;--ok:#4f8c67;--warn:#c28b47;--shadow:0 14px 34px rgba(93,64,51,.08)}
+*{box-sizing:border-box} body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:radial-gradient(circle at top right, rgba(204,160,133,.18), transparent 25%),var(--bg);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.layout{max-width:1280px;margin:0 auto;padding:24px}
+.card{background:rgba(255,250,247,.92);border:1px solid rgba(255,255,255,.8);border-radius:28px;box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+.hero{display:grid;grid-template-columns:1.3fr .9fr;gap:16px}
+.eyebrow{display:inline-block;padding:8px 14px;border-radius:999px;background:#f1e4dc;color:#8d624f;letter-spacing:.18em;font-size:12px;text-transform:uppercase;margin-bottom:16px}
+h1,h2,h3,p{margin:0} h1{font-size:40px;margin-bottom:14px} h2{font-size:28px;margin-bottom:8px} h3{font-size:20px;margin-bottom:12px} p{color:var(--muted);line-height:1.8}
+.toolbar,.grid4,.grid2,.actions{display:grid;gap:14px}
+.toolbar{grid-template-columns:repeat(4,1fr);margin-top:18px}
+.grid4{grid-template-columns:repeat(4,1fr)}
+.grid2{grid-template-columns:1fr 1fr}
+.chip,.btn,.ghost{padding:14px 16px;border-radius:18px;font:inherit}
+.chip{border:1px solid var(--line);background:#fff;text-align:left}
+.chip span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.chip.date-chip{border-color:var(--brand);background:linear-gradient(135deg,rgba(185,131,103,.06),#fffaf7);cursor:pointer}
+.chip.date-chip .date-chip-label{font-size:11px;font-weight:600;color:var(--brand);letter-spacing:.06em;display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.chip.date-chip .date-chip-label::after{content:"▼";font-size:9px;opacity:.7}
+.date-parts{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.date-parts select{padding:5px 8px;border-radius:10px;border:1.5px solid var(--brand);background:#fff;font:inherit;font-size:13px;font-weight:600;outline:none;cursor:pointer}
+.date-parts .sep{font-size:13px;color:var(--muted)}
+.date-query-btn{border:0;background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:7px 13px;cursor:pointer;box-shadow:0 8px 16px rgba(185,131,103,.16)}
+.date-query-btn:hover{filter:brightness(.97)}
+.date-chip-hint{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.btn{background:var(--brand);color:#fff;border:none}
+.ghost{background:transparent;border:1px solid var(--line)}
+.actions{grid-template-columns:auto auto auto;justify-content:start}
+.sidepanel{padding:20px;border-radius:24px;background:linear-gradient(145deg, rgba(185,131,103,.16), rgba(125,143,163,.13));border:1px solid var(--line)}
+.sidepanel .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed rgba(141,98,79,.18)}
+.sidepanel .row:last-child{border-bottom:none}
+.metric{padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+.metric .label{font-size:13px;color:var(--muted);margin-bottom:10px}
+.metric .value{font-size:32px;font-weight:700;margin-bottom:8px}
+.metric .delta{font-size:13px;color:var(--ok)}
+.metric .delta.warn{color:var(--warn)}
+.tablebox{padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+.num{text-align:right}
+.tag{display:inline-flex;padding:6px 10px;border-radius:999px;background:#f3e4da;color:#8d624f;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
+.section-head p{max-width:760px}
+@media (max-width:1100px){.hero,.toolbar,.grid4,.grid2{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.section-head{display:block}}
+</style>
+</head>
+<body>
+<main class="layout">
+<section class="card hero">
+<div>
+<span class="eyebrow">新增资源中心</span>
+<h1>新增资源日报与月报</h1>
+<p>集中查看双店每日新增资源、本月累计新增资源，以及对应的明细清单。数据来自问卷星资源表，自动同步更新。</p>
+<div class="toolbar">
+<div class="chip date-chip">
+  <div class="date-chip-label">查看日期</div>
+  <div class="date-parts">
+    <select id="resPickYear"></select>
+    <span class="sep">年</span>
+    <select id="resPickMonth"></select>
+    <span class="sep">月</span>
+    <select id="resPickDay"></select>
+    <span class="sep">日</span>
+    <button class="date-query-btn" id="resDateQueryBtn" type="button">查询</button>
+  </div>
+  <span class="date-chip-hint" id="resPickHint">加载中...</span>
+</div>
+<div class="chip">查看范围<span>双店汇总</span></div>
+<div class="chip">数据来源<span>问卷星资源表</span></div>
+<div class="chip">更新时间<span id="resUpdatedAt">加载中...</span></div>
+</div>
+</div>
+<div class="sidepanel">
+<div class="row"><small>今日新增合计</small><strong>–</strong></div>
+<div class="row"><small>本月新增合计</small><strong>–</strong></div>
+<div class="row"><small>今日领先门店</small><strong>–</strong></div>
+<div class="row"><small>管理提醒</small><strong>–</strong></div>
+</div>
+</section>
+
+<section class="card">
+<div class="actions">
+<a class="ghost" href="/staff-admin.html">返回管理员首页</a>
+<a class="ghost" href="/staff-crm.html">资源跟进CRM</a>
+<a class="btn" href="#daily">查看每日资源</a>
+<a class="ghost" href="#monthly">查看月度资源</a>
+</div>
+</section>
+
+<section id="daily" class="card">
+<div class="section-head">
+<div>
+<h2>每日新增资源</h2>
+<p>展示当天双店资源汇总、来源拆分和明细列表，便于快速定位今日新增质量与负责人分布。</p>
+</div>
+<span class="tag">每日汇总与明细</span>
+</div>
+<div id="dailySummary" class="grid4"></div>
+</section>
+
+<section class="card grid2">
+<div class="tablebox">
+<h3>每日门店汇总</h3>
+<table>
+<thead><tr><th>门店</th><th class="num">自然到店</th><th class="num">转介绍</th><th class="num">线上咨询</th><th class="num">合计</th></tr></thead>
+<tbody id="dailyStoreTable"></tbody>
+</table>
+</div>
+<div class="tablebox">
+<h3>每日跟进状态</h3>
+<table>
+<thead><tr><th>状态</th><th class="num">人数</th><th>说明</th></tr></thead>
+<tbody id="dailyStatusTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<div class="section-head">
+<div>
+<h3>教练体验课成交率</h3>
+<p>按本月资源明细里的体验教练统计体验人数、成交人数和成交率；同一资源有多位体验教练时，会分别计入每位教练。</p>
+</div>
+<span class="tag">体验课转化</span>
+</div>
+<div class="tablebox">
+<table>
+<thead><tr><th>教练</th><th>门店</th><th class="num">体验人数</th><th class="num">成交人数</th><th class="num">成交率</th><th>关联客户</th></tr></thead>
+<tbody id="monthlyCoachTrialRateTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<div class="section-head">
+<div>
+<h3>每日资源明细</h3>
+<p>按当日资源逐条展示来源、意向、跟进人和备注，后续可接点击筛选或导出。</p>
+</div>
+<span class="tag">每日明细</span>
+</div>
+<div class="tablebox">
+<table>
+<thead><tr><th>日期</th><th>门店</th><th>姓名或昵称</th><th>来源</th><th>意向</th><th>跟进人</th><th>状态</th><th>备注</th></tr></thead>
+<tbody id="dailyDetailTable"></tbody>
+</table>
+</div>
+</section>
+
+<section id="monthly" class="card">
+<div class="section-head">
+<div>
+<h2>本月新增资源汇总</h2>
+<p>从月度维度看新增资源累计、门店占比与渠道分布，帮助判断本月资源池是否健康。</p>
+</div>
+<span class="tag">月度汇总与明细</span>
+</div>
+<div id="monthlySummary" class="grid4"></div>
+</section>
+
+<section class="card grid2">
+<div class="tablebox">
+<h3>月度门店累计</h3>
+<table>
+<thead><tr><th>门店</th><th class="num">本月新增</th><th class="num">占比</th><th class="num">有效跟进率</th></tr></thead>
+<tbody id="monthlyStoreTable"></tbody>
+</table>
+</div>
+<div class="tablebox">
+<h3>月度渠道汇总</h3>
+<table>
+<thead><tr><th>渠道</th><th class="num">本月新增</th><th class="num">占比</th><th>备注</th></tr></thead>
+<tbody id="monthlyChannelTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<div class="section-head">
+<div>
+<h3>月度资源明细</h3>
+<p>逐条展示本月每个资源的姓名、来源、对应体验教练，以及到店和成交判定依据，方便直接复盘资源质量。</p>
+</div>
+<span class="tag">月度明细</span>
+</div>
+<div class="tablebox">
+<table>
+<thead><tr><th>月份</th><th>门店</th><th>姓名</th><th>来源</th><th>负责人</th><th>体验教练</th><th>到店</th><th>成交</th><th>到店依据</th><th>备注</th></tr></thead>
+<tbody id="monthlyDetailTable"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script>
+const defaultData = {
+  updated_at: "–",
+  today_date: "–",
+  month: "–",
+  hero: {
+    today_total: 0,
+    month_total: 0,
+    leading_store: "–",
+    alert: "–",
+  },
+  dailySummary: [
+    ["今日新增资源", "0", "数据加载中", ""],
+    ["已完成首联", "0", "首联率 –", ""],
+    ["高意向资源", "0", "占今日 –", ""],
+    ["待分配资源", "0", "–", ""]
+  ],
+  dailyStores: [],
+  dailyStatus: [],
+  dailyDetails: [],
+  monthlySummary: [
+    ["本月新增资源", "0", "数据加载中", ""],
+    ["本月有效跟进", "0", "有效跟进率 –", ""],
+    ["本月到店人数", "0", "到店转化 –", ""],
+    ["本月成交人数", "0", "成交转化 –", ""]
+  ],
+  monthlyStores: [],
+  monthlyChannels: [],
+  monthlyCoachTrialRates: [],
+  monthlyDetails: []
+};
+
+function renderMetrics(id, items) {
+  document.getElementById(id).innerHTML = items.map(item => `
+    <div class="metric">
+      <div class="label">${item[0]}</div>
+      <div class="value">${item[1]}</div>
+      <div class="delta ${item[3] || ""}">${item[2]}</div>
+    </div>
+  `).join("");
+}
+
+function renderRows(id, rows, alignRight = []) {
+  document.getElementById(id).innerHTML = rows.map(row => `
+    <tr>${row.map((cell, index) => `<td class="${alignRight.includes(index) ? "num" : ""}">${cell}</td>`).join("")}</tr>
+  `).join("");
+}
+
+let _resData = null;
+
+function renderPage(data, selectedDate) {
+  if (!data) return;
+  _resData = data;
+
+  document.getElementById("resUpdatedAt").textContent = data.updated_at || "–";
+
+  const heroRows = document.querySelectorAll(".sidepanel .row strong");
+  if (heroRows.length >= 4) {
+    heroRows[0].textContent = String(data.hero?.today_total ?? 0);
+    heroRows[1].textContent = String(data.hero?.month_total ?? 0);
+    heroRows[2].textContent = data.hero?.leading_store || "–";
+    heroRows[3].textContent = data.hero?.alert || "–";
+  }
+
+  // 月度数据始终用全量（不按日过滤）
+  renderMetrics("monthlySummary", data.monthlySummary || defaultData.monthlySummary);
+  renderRows("monthlyStoreTable", data.monthlyStores || defaultData.monthlyStores, [1, 2, 3]);
+  renderRows("monthlyChannelTable", data.monthlyChannels || defaultData.monthlyChannels, [1, 2]);
+  renderRows("monthlyCoachTrialRateTable", data.monthlyCoachTrialRates || defaultData.monthlyCoachTrialRates, [2, 3, 4]);
+  renderRows("monthlyDetailTable", data.monthlyDetails || defaultData.monthlyDetails);
+
+  // 日报数据：按选中日期从 monthlyDetails 过滤
+  renderDailyForDate(data, selectedDate || data.today_date || "");
+}
+
+function renderDailyForDate(data, dateStr) {
+  const allRows = data.monthlyDetailsDailyView || data.monthlyDetails || [];
+  const dayRows = dateStr ? allRows.filter(r => String(r[0] || "").startsWith(dateStr)) : (data.dailyDetails || []);
+
+  // 汇总今日数量
+  const total = dayRows.length;
+  const hint = document.getElementById("resPickHint");
+  if (hint) hint.textContent = total > 0 ? `当日 ${total} 条资源` : "当日无资源";
+
+  // 按门店分组
+  const storeMap = {};
+  const statusMap = {};
+  dayRows.forEach(r => {
+    const store = r[1] || "未知";
+    const status = r[6] || "未知";
+    storeMap[store] = (storeMap[store] || 0) + 1;
+    statusMap[status] = (statusMap[status] || 0) + 1;
+  });
+
+  const dailySummaryData = [
+    ["今日新增资源", String(total), dateStr ? `查看日期: ${dateStr}` : "当日", ""],
+    ["门店数", String(Object.keys(storeMap).length), "双店数据", ""],
+    ["高意向资源", String(dayRows.filter(r => (r[4]||"").includes("高")).length), "意向判断", ""],
+    ["待分配资源", String(dayRows.filter(r => (r[5]||"") === "前台池").length), "待分配", "warn"],
+  ];
+  renderMetrics("dailySummary", dailySummaryData);
+
+  const storeRows = Object.entries(storeMap).map(([s, n]) => [s, n, "", "", n]);
+  renderRows("dailyStoreTable", storeRows, [1, 2, 3, 4]);
+
+  const statusRows = Object.entries(statusMap).map(([s, n]) => [s, n, ""]);
+  renderRows("dailyStatusTable", statusRows, [1]);
+
+  renderRows("dailyDetailTable", dayRows);
+}
+
+function initResDatePicker(data) {
+  const allDates = [...new Set((data.monthlyDetailsDailyView || data.monthlyDetails || []).map(r => String(r[0] || "").slice(0, 10)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+  const latest = allDates[0] || data.today_date || new Date().toISOString().slice(0, 10);
+  const [iy, im, id] = latest.split("-").map(Number);
+
+  const selY = document.getElementById("resPickYear");
+  const selM = document.getElementById("resPickMonth");
+  const selD = document.getElementById("resPickDay");
+  const now = new Date();
+
+  selY.innerHTML = "";
+  for (let y = now.getFullYear(); y >= 2025; y--) selY.innerHTML += `<option value="${y}">${y}</option>`;
+  selY.value = iy;
+
+  selM.innerHTML = "";
+  for (let m = 1; m <= 12; m++) selM.innerHTML += `<option value="${String(m).padStart(2,"0")}">${m}</option>`;
+  selM.value = String(im).padStart(2, "0");
+
+  function refreshDays(keepDay) {
+    const max = new Date(Number(selY.value), Number(selM.value), 0).getDate();
+    selD.innerHTML = "";
+    for (let d = 1; d <= max; d++) selD.innerHTML += `<option value="${String(d).padStart(2,"0")}">${d}</option>`;
+    selD.value = String(Math.min(keepDay || id, max)).padStart(2, "0");
+  }
+  refreshDays(id);
+
+  function updatePendingHint() {
+    const key = currentPickDate();
+    const hint = document.getElementById("resPickHint");
+    if (!hint) return;
+    hint.textContent = key ? `已选择 ${key}，点击查询` : "请选择日期";
+    hint.style.color = "var(--muted)";
+  }
+
+  selY.onchange = () => { refreshDays(); updatePendingHint(); };
+  selM.onchange = () => { refreshDays(Number(selD.value)); updatePendingHint(); };
+  selD.onchange = updatePendingHint;
+  const queryBtn = document.getElementById("resDateQueryBtn");
+  if (queryBtn) queryBtn.onclick = onResDateChange;
+
+  renderDailyForDate(data, latest);
+}
+
+function onResDateChange() {
+  if (_resData) renderDailyForDate(_resData, currentPickDate());
+}
+
+function currentPickDate() {
+  const y = document.getElementById("resPickYear")?.value || "";
+  const m = document.getElementById("resPickMonth")?.value || "";
+  const d = document.getElementById("resPickDay")?.value || "";
+  return y && m && d ? `${y}-${m}-${d}` : "";
+}
+
+renderPage(defaultData);
+fetch("/data/staff-resources.json")
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    if (!data) return renderPage(defaultData);
+    renderPage(data);
+    initResDatePicker(data);
+  })
+  .catch(() => renderPage(defaultData));
+</script>
+</body>
+</html>

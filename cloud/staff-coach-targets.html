@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>教练目标追踪 · LATTE</title>
+<style>
+:root{--bg:#f6f1ee;--card:#fffaf7;--text:#2f2623;--muted:#7b6d66;--line:#ead9cf;--brand:#b98367;--brand2:#7d8fa3;--ok:#4f8c67;--warn:#c47c30;--danger:#c45151;--shadow:0 14px 34px rgba(93,64,51,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:radial-gradient(circle at top right,rgba(204,160,133,.18),transparent 25%),var(--bg);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{padding:24px 18px;border-right:1px solid var(--line);background:rgba(255,250,247,.9);position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-size:28px;font-weight:700;margin:6px 0 22px}
+.brand small{display:block;margin-top:6px;font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu a{padding:12px 14px;border-radius:14px;color:var(--muted);font-size:14px}
+.menu a.active,.menu a:hover{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text)}
+.content{padding:28px;max-width:1400px}
+.page-header{margin-bottom:28px}
+.eyebrow{display:inline-block;padding:6px 12px;border-radius:999px;background:#f1e4dc;color:#8d624f;letter-spacing:.18em;font-size:11px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:32px;font-weight:700;margin:0 0 6px}
+h2{font-size:18px;font-weight:600;margin:0 0 16px}
+h3{font-size:15px;font-weight:600;margin:0}
+p{margin:0;color:var(--muted);line-height:1.7;font-size:14px}
+.card{background:rgba(255,250,247,.9);border:1px solid rgba(255,255,255,.8);border-radius:24px;box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+.store-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.store-card{border-radius:22px;padding:22px;color:#fff}
+.store-card.a{background:linear-gradient(135deg,#ba7c60,#8f5f4c)}
+.store-card.b{background:linear-gradient(135deg,#8397ad,#607384)}
+.store-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.pill{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.2);font-size:12px;font-weight:600}
+.store-rows{display:flex;flex-direction:column;gap:12px}
+.store-row label{display:block;font-size:12px;opacity:.8;margin-bottom:6px}
+.store-row .nums{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.store-row .nums strong{font-size:15px}
+.bar-track{height:6px;border-radius:999px;background:rgba(255,255,255,.25)}
+.bar-fill{height:6px;border-radius:999px;background:rgba(255,255,255,.85);transition:width .4s}
+.coach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.coach-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.coach-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.coach-name{font-size:16px;font-weight:700}
+.coach-store{font-size:12px;color:var(--muted);margin-top:3px}
+.score-badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#f1e4dc;color:#8d624f}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.stat-row:last-child{border-bottom:none}
+.stat-label{color:var(--muted)}
+.stat-val{font-weight:600}
+.ok{color:var(--ok)}
+.warn{color:var(--warn)}
+.danger{color:var(--danger)}
+.prog-wrap{margin:10px 0 14px}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.prog-track{height:7px;border-radius:999px;background:var(--line)}
+.prog-fill{height:7px;border-radius:999px;transition:width .4s}
+.prog-fill.ok{background:var(--ok)}
+.prog-fill.warn{background:var(--warn)}
+.prog-fill.danger{background:var(--danger)}
+.proj-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;margin-top:4px}
+.proj-pill.ok{background:rgba(79,140,103,.12);color:var(--ok)}
+.proj-pill.warn{background:rgba(196,124,48,.12);color:var(--warn)}
+.proj-pill.danger{background:rgba(196,81,81,.12);color:var(--danger)}
+.no-target{color:var(--muted);font-size:13px;font-style:italic}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--muted);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(185,131,103,.04)}
+.num{text-align:right}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.tag.ok{background:rgba(79,140,103,.12);color:var(--ok)}
+.tag.warn{background:rgba(196,124,48,.12);color:var(--warn)}
+.tag.danger{background:rgba(196,81,81,.12);color:var(--danger)}
+.tag.muted{background:var(--line);color:var(--muted)}
+#loading{text-align:center;padding:60px;color:var(--muted)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}.store-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">LATTE<small>OPERATIONS CONTROL</small></div>
+  <nav class="menu">
+    <a href="/staff-admin.html">总览首页</a>
+    <a href="/staff-daily-all.html">数据中心</a>
+    <a href="/staff-resources.html">新增资源</a>
+    <a href="/staff-crm.html">资源跟进CRM</a>
+    <a href="/staff-coach-targets.html" class="active">教练目标</a>
+  </nav>
+</aside>
+<main class="content">
+  <div class="page-header">
+    <span class="eyebrow">COACH TARGETS</span>
+    <h1>教练目标追踪</h1>
+    <p>本月各教练目标进度与预测完成率</p>
+  </div>
+
+  <div id="loading">数据加载中...</div>
+  <div id="app" style="display:none">
+    <div class="store-grid" id="storeOverview"></div>
+    <div class="coach-grid" id="coachGrid"></div>
+    <div class="card">
+      <h2>目标明细汇总</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>教练</th><th>门店</th><th>月目标</th><th>当前业绩</th>
+              <th>完成率</th><th>课时</th><th>体验转化</th><th>预测月底完成率</th>
+            </tr>
+          </thead>
+          <tbody id="detailTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+(async () => {
+  const [rev, hours, agg] = await Promise.all([
+    fetch('/data/staff-revenue.json').then(r=>r.json()),
+    fetch('/data/staff-admin-course-hours.json').then(r=>r.json()),
+    fetch('/data/staff-aggregates.json').then(r=>r.json())
+  ]);
+
+  const today = new Date();
+  const dayOfMonth = today.getDate();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const currentMonth = agg.current_month || '2026-04';
+  const monthData = agg.monthly[currentMonth];
+  const coachStats = monthData.coach_stats;
+
+  // Build lookup maps
+  const targetMap = {};
+  (rev.monthly_target_summary?.coach_rows || []).forEach(r => {
+    const key = r[0];
+    if (!targetMap[key]) targetMap[key] = [];
+    targetMap[key].push({ store: r[1], amount: parseFloat(r[2]) });
+  });
+
+  const trialMap = {};
+  (rev.trial_conversion || []).forEach(r => {
+    trialMap[r[0] + '|' + r[1]] = r[4];
+  });
+
+  const sessionMap = {};
+  (hours.session_rank || []).forEach(r => {
+    const key = r[0] + '|' + r[1];
+    sessionMap[key] = r[2];
+  });
+
+  function getTarget(coach, store) {
+    const entries = targetMap[coach];
+    if (!entries) return null;
+    const match = entries.find(e => e.store === store);
+    return match ? match.amount : (entries[0]?.amount ?? null);
+  }
+
+  function rateClass(pct) {
+    if (pct >= 80) return 'ok';
+    if (pct >= 40) return 'warn';
+    return 'danger';
+  }
+
+  function fmt(n) {
+    return '¥' + Math.round(n).toLocaleString('zh-CN');
+  }
+
+  // Store overview
+  const storeNames = ['LATTE拿铁私教健身', 'LATTE 运动艺术空间'];
+  const storeClasses = ['a', 'b'];
+  const storeShort = ['拿铁私教', '运动艺术空间'];
+  const storeOverview = document.getElementById('storeOverview');
+
+  storeNames.forEach((name, i) => {
+    const rs = rev.stores[name] || {};
+    const hs = hours.stores[name] || {};
+    const revPct = parseFloat(rs.month_completion_rate) || 0;
+    const hrsPct = parseFloat(hs.month_completion_rate) || 0;
+    const combined = Math.round((revPct + hrsPct) / 2);
+
+    const aggStore = monthData.stores.find(s => s.store === name) || {};
+    const combinedRate = aggStore.combined_rate || combined + '%';
+
+    storeOverview.innerHTML += `
+    <div class="store-card ${storeClasses[i]}">
+      <div class="store-head">
+        <h3>${storeShort[i]}</h3>
+        <span class="pill">综合 ${combinedRate}</span>
+      </div>
+      <div class="store-rows">
+        <div class="store-row">
+          <label>本月业绩</label>
+          <div class="nums"><span>${fmt(rs.month_revenue||0)} / ${fmt(rs.month_target_revenue||0)}</span><strong>${rs.month_completion_rate||'0%'}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(revPct,100)}%"></div></div>
+        </div>
+        <div class="store-row">
+          <label>本月课时</label>
+          <div class="nums"><span>${hs.month_hours||0} / ${hs.month_target_hours||0} 节</span><strong>${hs.month_completion_rate||'0%'}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(hrsPct,100)}%"></div></div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  // Sort coach stats by score desc
+  const sorted = [...coachStats].sort((a, b) => b.score - a.score);
+
+  const coachGrid = document.getElementById('coachGrid');
+  const tableBody = document.getElementById('detailTable');
+
+  sorted.forEach(c => {
+    const target = getTarget(c.coach, c.store);
+    const sessionKey = c.coach + '|' + c.store;
+    const sessionHrs = sessionMap[sessionKey] ?? c.hours ?? 0;
+    const trialRate = trialMap[sessionKey] || c.trial_rate || '—';
+
+    let completionPct = 0;
+    let completionStr = '—';
+    let progClass = 'danger';
+    if (target) {
+      completionPct = Math.round((c.revenue / target) * 100);
+      completionStr = completionPct + '%';
+      progClass = rateClass(completionPct);
+    }
+
+    let projStr = '—';
+    let projClass = 'muted';
+    if (target && dayOfMonth > 0) {
+      const projected = (c.revenue / dayOfMonth) * daysInMonth;
+      const projPct = Math.round((projected / target) * 100);
+      projStr = '预计 ' + projPct + '%';
+      projClass = rateClass(projPct);
+    }
+
+    const trialColor = trialRate === '—' ? '' : (parseFloat(trialRate) >= 60 ? 'ok' : parseFloat(trialRate) >= 30 ? 'warn' : 'danger');
+
+    coachGrid.innerHTML += `
+    <div class="coach-card">
+      <div class="coach-top">
+        <div>
+          <div class="coach-name">${c.coach}</div>
+          <div class="coach-store">${c.store}</div>
+        </div>
+        <span class="score-badge">评分 ${c.score.toFixed(1)}</span>
+      </div>
+      ${target ? `
+      <div class="prog-wrap">
+        <div class="prog-label"><span>当前业绩 / 月目标</span><span>${fmt(c.revenue)} / ${fmt(target)}</span></div>
+        <div class="prog-track"><div class="prog-fill ${progClass}" style="width:${Math.min(completionPct,100)}%"></div></div>
+      </div>` : `<div class="no-target" style="margin-bottom:12px">月目标未设定</div>`}
+      <div class="stat-row"><span class="stat-label">月目标</span><span class="stat-val">${target ? fmt(target) : '—'}</span></div>
+      <div class="stat-row"><span class="stat-label">当前业绩</span><span class="stat-val ${target ? progClass : ''}">${fmt(c.revenue)}</span></div>
+      <div class="stat-row"><span class="stat-label">完成率</span><span class="stat-val ${target ? progClass : ''}">${completionStr}</span></div>
+      <div class="stat-row"><span class="stat-label">课时数</span><span class="stat-val">${sessionHrs} 节</span></div>
+      <div class="stat-row"><span class="stat-label">体验转化率</span><span class="stat-val ${trialColor}">${trialRate}</span></div>
+      <div class="stat-row" style="border-bottom:none"><span class="stat-label">预测完成率</span><span class="proj-pill ${projClass}">${projStr}</span></div>
+    </div>`;
+
+    tableBody.innerHTML += `
+    <tr>
+      <td><strong>${c.coach}</strong></td>
+      <td style="font-size:12px;color:var(--muted)">${c.store}</td>
+      <td>${target ? fmt(target) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td>${fmt(c.revenue)}</td>
+      <td><span class="tag ${target ? progClass : 'muted'}">${completionStr}</span></td>
+      <td>${sessionHrs} 节</td>
+      <td><span class="tag ${trialColor || 'muted'}">${trialRate}</span></td>
+      <td><span class="tag ${projClass}">${projStr}</span></td>
+    </tr>`;
+  });
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = '';
+})();
+</script>
+</body>
+</html>

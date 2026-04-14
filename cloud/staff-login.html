@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>员工入口 | LATTE运动健身</title>
+  <style>
+    :root{
+      --bg:#f6f1ef;
+      --text:#2e2624;
+      --muted:#6b5a54;
+      --brand:#b8846c;
+      --soft:#f7efeb;
+      --line:#ead8cf;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      min-height:100vh;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(216,180,160,.28), transparent 28%),
+        radial-gradient(circle at left center, rgba(196,160,140,.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255,231,214,.50), transparent 24%),
+        #f6f1ef;
+      overflow-x:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:1080px;
+      display:grid;
+      grid-template-columns:1.02fr .98fr;
+      gap:28px;
+      align-items:stretch;
+    }
+
+    .card{
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(255,255,255,.6);
+      backdrop-filter:blur(10px);
+      border-radius:30px;
+      box-shadow:0 16px 40px rgba(80,55,45,.08);
+    }
+
+    .left{
+      padding:34px 30px;
+      overflow:hidden;
+      background:linear-gradient(180deg,#cab2a4 0%, #e7d7cf 46%, #f8f2ef 100%);
+      position:relative;
+    }
+
+    .leftTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:34px;
+    }
+
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:.04em;
+      color:#2f2623;
+    }
+
+    .pill{
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.6);
+      padding:6px 12px;
+      font-size:11px;
+      letter-spacing:.24em;
+      text-transform:uppercase;
+      color:#6c5851;
+      background:rgba(255,255,255,.18);
+    }
+
+    .leftMain{
+      min-height:540px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .eyebrow{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.38);
+      color:#8f6757;
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      margin-bottom:18px;
+      backdrop-filter:blur(8px);
+    }
+
+    h1{
+      margin:0;
+      font-size:52px;
+      line-height:1.12;
+      font-weight:600;
+      color:#312826;
+    }
+
+    .leftDesc{
+      margin-top:18px;
+      color:#5f514b;
+      line-height:1.95;
+      font-size:16px;
+      max-width:520px;
+    }
+
+    .floating{
+      margin-top:36px;
+      border-radius:28px;
+      border:1px solid rgba(255,255,255,.5);
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,.7), transparent 30%),
+        linear-gradient(180deg, rgba(120,90,75,.12), rgba(255,255,255,.22));
+      padding:22px;
+      box-shadow:inset 0 2px 10px rgba(0,0,0,.04);
+    }
+
+    .floatingInner{
+      border-radius:24px;
+      border:1px solid rgba(255,255,255,.4);
+      background:rgba(255,255,255,.24);
+      backdrop-filter:blur(8px);
+      padding:24px;
+    }
+
+    .miniUp{
+      font-size:12px;
+      letter-spacing:.2em;
+      text-transform:uppercase;
+      color:#7f6258;
+    }
+
+    .cardWords{
+      margin-top:14px;
+      font-size:34px;
+      line-height:1.22;
+      color:#3a2f2b;
+    }
+
+    .quote{
+      margin-top:18px;
+      border-radius:18px;
+      background:rgba(255,255,255,.58);
+      padding:18px;
+      font-size:15px;
+      line-height:1.9;
+      color:#5f4f4a;
+    }
+
+    .right{
+      padding:36px 32px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+
+    .right .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      background:#fff7f3;
+      padding:8px 16px;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.22em;
+      color:#b27c69;
+      margin-bottom:16px;
+      width:max-content;
+    }
+
+    .right h2{
+      margin:0 0 12px;
+      font-size:38px;
+      line-height:1.15;
+      font-weight:600;
+    }
+
+    .right p{
+      margin:0 0 24px;
+      color:var(--muted);
+      line-height:1.9;
+      font-size:15px;
+    }
+
+    .field{
+      margin-bottom:16px;
+    }
+
+    label{
+      display:block;
+      margin-bottom:8px;
+      font-size:14px;
+      color:#7a6961;
+    }
+
+    input{
+      width:100%;
+      padding:14px 16px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      font-size:16px;
+      background:#fff;
+      outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+
+    input:focus{
+      border-color:var(--brand);
+      box-shadow:0 0 0 3px rgba(184,137,114,.12);
+    }
+
+    .loginBtn{
+      width:100%;
+      border:none;
+      border-radius:16px;
+      padding:15px 18px;
+      background:linear-gradient(135deg,#b8846c 0%, #9a6c57 100%);
+      color:#fff;
+      font-size:16px;
+      cursor:pointer;
+      margin-top:8px;
+      box-shadow:0 10px 24px rgba(120,90,75,.12);
+      transition:transform .2s ease, opacity .2s ease;
+    }
+
+    .loginBtn:hover{
+      transform:translateY(-2px);
+      opacity:.96;
+    }
+
+    .error{
+      margin-top:14px;
+      color:#b94d4d;
+      font-size:14px;
+      min-height:22px;
+    }
+
+    .note{
+      margin-top:16px;
+      font-size:13px;
+      color:#8c7b73;
+      line-height:1.8;
+      background:var(--soft);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px 16px;
+    }
+
+    @media (max-width:980px){
+      .wrap{
+        grid-template-columns:1fr;
+      }
+      .leftMain{
+        min-height:auto;
+      }
+      h1{
+        font-size:40px;
+      }
+      .right h2{
+        font-size:32px;
+      }
+      .cardWords{
+        font-size:28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card left">
+      <div class="leftTop">
+        <div class="logo">LATTE运动健身</div>
+        <div class="pill">Staff Access</div>
+      </div>
+
+      <div class="leftMain">
+        <div>
+          <div class="eyebrow">Internal Entry</div>
+          <h1>欢迎进入<br>LATTE 员工入口</h1>
+          <div class="leftDesc">
+            这里是 LATTE 内部员工页面入口。登录后，你可以查看内部团队资料，
+            以及进入属于你自己的生日礼物页面。
+          </div>
+        </div>
+
+        <div class="floating">
+          <div class="floatingInner">
+            <div class="miniUp">Latte Internal</div>
+            <div class="cardWords">认真被看见<br>温柔被珍惜</div>
+            <div class="quote">
+              “愿每一位在这里投入时间与心意的人，都能在属于自己的位置上，被认真对待，也被温柔回应。”
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card right">
+      <div class="badge">✦ Staff Login</div>
+      <h2>员工登录</h2>
+      <p>
+        请输入员工编号和手机号后 4 位，进入内部页面查看团队资料与个人生日礼物信息。
+      </p>
+
+      <div class="field">
+        <label for="staffCode">门店WIFI密码</label>
+        <input id="staffCode" type="text" placeholder="例如：LATTELATTE" />
+      </div>
+
+      <div class="field">
+        <label for="phoneLast4">手机号后 4 位</label>
+        <input id="phoneLast4" type="password" inputmode="numeric" maxlength="4" placeholder="请输入后 4 位" />
+      </div>
+
+      <button class="loginBtn" id="loginBtn">进入内部页面</button>
+      <div class="error" id="errorMsg"></div>
+
+      <div class="note">
+        当前为演示版。你已经同步了员工资料到登录系统。其余未填写真实后 4 位的员工，先用占位数字，后续替换即可。
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const staffList = [
+      {
+        name: "雯雯",
+        staffCode: "LATTELATTE",
+        phoneLast4: "4382",
+        birthday: "2026-03-31",
+        joinDate: "2025-05-20",
+        gift: "拿铁定制拼图相框",
+        claimCode: "LATTE-WW-BDAY-2026",
+        location: "LATTE运动艺术空间"
+      },
+      {
+        name: "小米",
+        staffCode: "LATTELATTE",
+        phoneLast4: "1935",
+        birthday: "2026-06-04",
+        joinDate: "2022-09-17",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-XM-2026",
+        location: "LATTE 阳光店前台"
+      },
+      {
+        name: "任洁",
+        staffCode: "LATTELATTE",
+        phoneLast4: "6975",
+        birthday: "1999-08-09",
+        joinDate: "2023-10-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-RJ-2026",
+        location: "LATTE 阳光店前台"
+      },
+      {
+        name: "刘娟",
+        staffCode: "LATTELATTE",
+        phoneLast4: "7175",
+        birthday: "2026-09-07",
+        joinDate: "2025-06-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-LJ-2026",
+        location: "LATTE 阳光店前台"
+      },
+      {
+        name: "孙劲峰",
+        staffCode: "LATTELATTE",
+        phoneLast4: "3900",
+        birthday: "1998-12-02",
+        joinDate: "2025-05-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-SJF-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "琳达",
+        staffCode: "LATTELATTE",
+        phoneLast4: "2636",
+        birthday: "1997-04-29",
+        joinDate: "2025-03-09",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-LINDA-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "化润乾",
+        staffCode: "LATTELATTE",
+        phoneLast4: "8131",
+        birthday: "2000-11-20",
+        joinDate: "2025-05-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-HRQ-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "AMBER",
+        staffCode: "LATTELATTE",
+        phoneLast4: "0631",
+        birthday: "2026-12-02",
+        joinDate: "2021-09-01",
+        gift: "定制生日礼物 1 份",
+        claimCode: "LATTE-AMBER-2026",
+        location: "LATTE运动艺术空间"
+      },
+      {
+        name: "NIKO",
+        staffCode: "LATTELATTE",
+        phoneLast4: "7999",
+        birthday: "1996-04-01",
+        joinDate: "2021-09-01",
+        gift: "生日礼盒 1 份",
+        claimCode: "LATTE-NIKO-2026",
+        location: "LATTE拿铁私教健身"
+      }
+    ];
+
+    const btn = document.getElementById("loginBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const staffCodeInput = document.getElementById("staffCode");
+    const phoneLast4Input = document.getElementById("phoneLast4");
+
+    function login() {
+      const staffCode = staffCodeInput.value.trim();
+      const phoneLast4 = phoneLast4Input.value.trim();
+
+      if (!staffCode || !phoneLast4) {
+        errorMsg.textContent = "请先填写完整信息。";
+        return;
+      }
+
+      const matched = staffList.find(
+        item => item.staffCode === staffCode && item.phoneLast4 === phoneLast4
+      );
+
+      if (!matched) {
+        errorMsg.textContent = "门店WIFI密码或手机号后 4 位不正确，请重新输入。";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      localStorage.setItem("latte_staff_user", JSON.stringify(matched));
+      window.location.href = "/staff-home.html";
+    }
+
+    btn.addEventListener("click", login);
+
+    phoneLast4Input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") login();
+    });
+
+    staffCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") login();
+    });
+  </script>
+</body>
+</html>

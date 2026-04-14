@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>内部教练团队 | LATTE运动健身</title>
+  <style>
+    :root{
+      --bg:#f6f1ee;
+      --card:#fffaf7;
+      --text:#2f2623;
+      --muted:#6f625b;
+      --brand:#b88972;
+      --line:#e9d8cf;
+      --soft:#f3e7e1;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(216,180,160,.22), transparent 26%),
+        radial-gradient(circle at left center, rgba(196,160,140,.14), transparent 28%),
+        #f6f1ee;
+      color:var(--text);
+      line-height:1.8;
+    }
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1160px;margin:0 auto;padding:28px 24px 40px}
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;
+      gap:20px;flex-wrap:wrap;margin-bottom:24px;
+    }
+    .logo{font-size:24px;font-weight:700;letter-spacing:.04em}
+    .top-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .top-btn{
+      border:none;border-radius:14px;padding:12px 18px;
+      background:#2f2623;color:#fff;cursor:pointer;font-size:14px;
+    }
+    .top-btn.secondary{
+      background:#fff;color:#6c5851;border:1px solid var(--line);
+    }
+    .hero{
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(255,255,255,.6);
+      backdrop-filter:blur(10px);
+      border-radius:30px;
+      box-shadow:0 16px 40px rgba(80,55,45,.08);
+      padding:32px;
+      margin-bottom:24px;
+    }
+    .eyebrow{
+      display:inline-block;padding:8px 14px;border-radius:999px;
+      background:var(--soft);color:#8f6757;font-size:12px;
+      letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px;
+    }
+    h1{margin:0 0 12px;font-size:42px;line-height:1.2;font-weight:600}
+    .lead{margin:0;color:var(--muted);line-height:1.9;font-size:16px;max-width:760px}
+    .list{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:20px;
+    }
+    .coach-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:24px;
+      box-shadow:0 10px 28px rgba(80,55,45,.05);
+      transition:transform .2s ease;
+    }
+    .coach-card:hover{transform:translateY(-4px)}
+    .avatar{
+      width:100%;
+      aspect-ratio:4/4.6;
+      border-radius:22px;
+      background:linear-gradient(180deg,#dcc8bc 0%, #efe3dc 55%, #fffaf7 100%);
+      margin-bottom:18px;
+    }
+    .name{font-size:28px;font-weight:600;margin:0 0 6px}
+    .role{color:var(--brand);font-size:15px;margin-bottom:14px}
+    .tags{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    .tag{
+      padding:7px 12px;border-radius:999px;background:#fff;
+      border:1px solid var(--line);color:#7a6961;font-size:13px;
+    }
+    .section-title{font-size:14px;color:#8f6757;margin:14px 0 6px;letter-spacing:.08em}
+    .desc{color:var(--muted);font-size:15px;margin:0}
+    .tip{
+      margin-top:24px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:20px;
+      color:#7a6961;
+      font-size:14px;
+      line-height:1.8;
+    }
+    @media (max-width:980px){
+      .list{grid-template-columns:1fr}
+      h1{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="logo">LATTE运动健身</div>
+      <div class="top-actions">
+        <a class="top-btn secondary" href="/staff/home">返回内部首页</a>
+        <button class="top-btn" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="eyebrow">Internal Coach Team</div>
+      <h1>教练团队（内部）</h1>
+      <p class="lead">
+        此页面仅对内部员工开放，用于查看团队资料、教练方向与内部展示信息，不对外公开。
+      </p>
+    </section>
+
+    <section class="list">
+      <article class="coach-card">
+        <div class="avatar"></div>
+        <h2 class="name">雯雯</h2>
+        <div class="role">私教教练</div>
+        <div class="tags">
+          <span class="tag">女性塑形</span>
+          <span class="tag">体态改善</span>
+          <span class="tag">减脂训练</span>
+        </div>
+        <div class="section-title">个人风格</div>
+        <p class="desc">细致、耐心、稳定，重视训练体验与动作质量。</p>
+        <div class="section-title">简介</div>
+        <p class="desc">
+          擅长围绕女性训练需求进行更细致的训练安排，关注线条变化，也关注身体感受，
+          希望帮助学员在更舒服的状态下看见变化。
+        </p>
+      </article>
+
+      <article class="coach-card">
+        <div class="avatar"></div>
+        <h2 class="name">教练姓名</h2>
+        <div class="role">私教教练</div>
+        <div class="tags">
+          <span class="tag">臀腿塑形</span>
+          <span class="tag">腰腹训练</span>
+          <span class="tag">专项提升</span>
+        </div>
+        <div class="section-title">个人风格</div>
+        <p class="desc">请填写教练风格标签，例如：稳定、专业、有耐心。</p>
+        <div class="section-title">简介</div>
+        <p class="desc">
+          请填写教练简介，用于展示擅长方向、带课特点以及更适合什么类型的学员。
+        </p>
+      </article>
+
+      <article class="coach-card">
+        <div class="avatar"></div>
+        <h2 class="name">教练姓名</h2>
+        <div class="role">体态 / 普拉提教练</div>
+        <div class="tags">
+          <span class="tag">体态调整</span>
+          <span class="tag">普拉提</span>
+          <span class="tag">恢复训练</span>
+        </div>
+        <div class="section-title">个人风格</div>
+        <p class="desc">请填写教练风格标签，例如：温和、清晰、注重细节。</p>
+        <div class="section-title">简介</div>
+        <p class="desc">
+          请填写教练简介，用于展示课程方向、服务人群以及训练中的优势特点。
+        </p>
+      </article>
+    </section>
+
+    <div class="tip">
+      当前为内部版本。后续你可以继续补充团队照片、简介、课程方向、擅长标签，或接入更完整的员工后台。
+    </div>
+  </div>
+
+  <script>
+    const currentUser = localStorage.getItem("latte_staff_user");
+    if (!currentUser) {
+      window.location.href = "/staff-login";
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("latte_staff_user");
+      window.location.href = "/staff-login";
+    });
+  </script>
+</body>
+</html>

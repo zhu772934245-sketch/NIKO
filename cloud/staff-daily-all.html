@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>数据中心 | LATTE</title>
+<style>
+:root{--bg:#f6f1ee;--card:#fffaf7;--text:#2f2623;--muted:#7b6d66;--line:#ead9cf;--brand:#b98367;--brand2:#7d8fa3;--ok:#4f8c67;--warn:#c47c30;--danger:#c45151;--shadow:0 14px 34px rgba(93,64,51,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at top right,rgba(204,160,133,.18),transparent 25%),var(--bg);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{padding:24px 16px;border-right:1px solid var(--line);background:rgba(255,250,247,.9);position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-size:26px;font-weight:700;margin:0 0 20px}.brand small{display:block;font-size:11px;letter-spacing:.2em;color:var(--muted);margin-top:5px}
+.menu{display:flex;flex-direction:column;gap:7px}
+.menu a{padding:11px 13px;border-radius:13px;color:var(--muted);font-size:13px}
+.menu a.active,.menu a:hover{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text)}
+.content{padding:24px;min-width:0}
+.page-header{margin-bottom:20px}
+.eyebrow{display:inline-block;padding:5px 12px;border-radius:999px;background:#f1e4dc;color:#8d624f;letter-spacing:.16em;font-size:11px;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:28px;font-weight:700;margin:0 0 4px}
+.subtitle{color:var(--muted);font-size:14px;margin:0}
+.updated{font-size:12px;color:var(--muted);margin-top:6px}
+.dim-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.dim-tab{padding:9px 20px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--muted);transition:all .2s}
+.dim-tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.date-row{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.date-row label{font-size:13px;color:var(--muted)}
+.date-row select{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;color:var(--text);outline:none}
+.date-parts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.date-parts select{padding:7px 10px;border-radius:11px;border:1.5px solid var(--brand);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--text);outline:none;cursor:pointer}
+.date-parts select:focus{box-shadow:0 0 0 2px rgba(185,131,103,.2)}
+.date-parts .sep{font-size:13px;color:var(--muted)}
+.date-query-btn{border:0;background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:8px 15px;cursor:pointer;box-shadow:0 8px 16px rgba(185,131,103,.16)}
+.date-query-btn:hover{filter:brightness(.97)}
+.date-status{font-size:12px;margin-left:6px}
+.card{background:rgba(255,250,247,.9);border:1px solid rgba(255,255,255,.8);border-radius:24px;box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.card-title{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 16px}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kpi{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.kpi .k-label{font-size:12px;color:var(--muted);margin-bottom:7px}
+.kpi .k-val{font-size:24px;font-weight:700;line-height:1}
+.kpi .k-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.store-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.store-card{padding:20px;border-radius:22px;color:#fff}
+.store-card.a{background:linear-gradient(135deg,#ba7c60,#8f5f4c)}
+.store-card.b{background:linear-gradient(135deg,#8397ad,#607384)}
+.sc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sc-name{font-size:14px;font-weight:700}
+.pill{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-size:11px}
+.sc-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.sc-m{padding:9px;border-radius:12px;background:rgba(255,255,255,.14)}
+.sc-m span{display:block;font-size:10px;opacity:.8;margin-bottom:4px}
+.sc-m strong{font-size:16px}
+.bar-wrap{margin-top:4px}
+.bar-label{display:flex;justify-content:space-between;font-size:10px;opacity:.8;margin-bottom:3px}
+.bar-bg{height:5px;border-radius:999px;background:rgba(255,255,255,.22)}
+.bar-fill{height:5px;border-radius:999px;background:rgba(255,255,255,.85);transition:width .6s}
+.funnel{display:flex;align-items:stretch;gap:0;margin:14px 0}
+.f-step{flex:1;text-align:center;padding:16px 8px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.f-num{font-size:28px;font-weight:700;color:var(--brand)}
+.f-label{font-size:12px;color:var(--muted);margin-top:4px}
+.f-rate{font-size:11px;color:var(--ok);margin-top:3px;font-weight:600}
+.f-arrow{font-size:20px;color:var(--line);padding:0 3px;display:flex;align-items:center;flex-shrink:0}
+.tbox{border-radius:18px;background:#fff;border:1px solid var(--line);overflow:hidden;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--muted);font-weight:500;font-size:12px;background:#fdf8f5}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(185,131,103,.04)}
+.num{text-align:right}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:500}
+.tag.ok{background:#e8f5ee;color:var(--ok)}
+.tag.warn{background:#fef3e2;color:var(--warn)}
+.tag.danger{background:#fdeaea;color:var(--danger)}
+.tag.muted{background:#f0ebe7;color:var(--muted)}
+.rk{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;background:var(--muted)}
+.rk.r1{background:var(--brand)}.rk.r2{background:#a0a0a0}.rk.r3{background:#b87333}
+.alert-bar{padding:11px 15px;border-radius:13px;background:#fef3e2;border:1px solid #f5d9a8;color:var(--warn);font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.dim-panel{display:none}.dim-panel.active{display:block}
+.sub-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.sub-tab{padding:7px 14px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.sub-tab.active{background:var(--text);color:#fff;border-color:var(--text)}
+.sub-panel{display:none}.sub-panel.active{display:block}
+.trend-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.trend-bar-label{font-size:12px;color:var(--muted);width:60px;flex-shrink:0;text-align:right}
+.trend-bar-bg{flex:1;height:20px;border-radius:6px;background:var(--line);overflow:hidden}
+.trend-bar-fill{height:100%;border-radius:6px;background:var(--brand);transition:width .6s;display:flex;align-items:center;padding-left:6px}
+.trend-bar-fill span{font-size:11px;color:#fff;white-space:nowrap}
+.summary-box{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.summary-item{padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.summary-item .s-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.summary-item .s-val{font-size:20px;font-weight:700}
+.summary-item .s-sub{font-size:11px;color:var(--muted);margin-top:4px}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(3,1fr)}.store-grid{grid-template-columns:1fr}.sidebar{height:auto;position:static}}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr}.funnel{flex-direction:column}.f-arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">LATTE<small>DATA CENTER</small></div>
+  <nav class="menu">
+    <a href="/staff-admin.html">总览首页</a>
+    <a class="active" href="/staff-daily-all.html">数据中心</a>
+    <a href="/staff-resources.html">新增资源</a>
+    <a href="/staff-crm.html">资源跟进CRM</a>
+    <a href="/staff-coach-targets.html">教练目标</a>
+    <a href="/staff-admin.html#daily">每日运营</a>
+    <a href="/staff-admin.html#monthly">月度经营</a>
+    <a href="/staff-admin.html#coach">教练数据</a>
+  </nav>
+</aside>
+<main class="content">
+  <div class="page-header">
+    <span class="eyebrow">DATA CENTER</span>
+    <h1>经营数据中心</h1>
+    <p class="subtitle">日报 · 周报 · 月报 · 季报 · 年报，全维度经营洞察</p>
+    <div class="updated" id="updatedAt">数据加载中...</div>
+  </div>
+  <div id="alertBar" class="alert-bar" style="display:none">⚠ <span id="alertText"></span></div>
+  <div class="dim-tabs">
+    <div class="dim-tab active" onclick="switchDim('day')">日报</div>
+    <div class="dim-tab" onclick="switchDim('week')">周报</div>
+    <div class="dim-tab" onclick="switchDim('month')">月报</div>
+    <div class="dim-tab" onclick="switchDim('quarter')">季报</div>
+    <div class="dim-tab" onclick="switchDim('year')">年报</div>
+  </div>
+  <!-- 日报 -->
+  <div class="dim-panel active" id="dim-day">
+    <div class="date-row">
+      <label>查看日期</label>
+      <div class="date-parts">
+        <select id="dayPickYear"></select>
+        <span class="sep">年</span>
+        <select id="dayPickMonth"></select>
+        <span class="sep">月</span>
+        <select id="dayPickDay"></select>
+        <span class="sep">日</span>
+        <button class="date-query-btn" id="dayDateQueryBtn" type="button">查询</button>
+      </div>
+      <span class="date-status" id="dayPickStatus"></span>
+      <!-- 虚拟 select 供 renderDay() 读值 -->
+      <select id="daySelect" style="display:none"></select>
+    </div>
+    <div class="kpi-grid" id="day-kpi"></div>
+    <div class="store-grid" id="day-stores"></div>
+    <div class="card"><div class="card-title">当日转化漏斗</div><div class="funnel" id="day-funnel"></div></div>
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="switchSub('day','coach')">教练明细</div>
+      <div class="sub-tab" onclick="switchSub('day','records')">成交记录</div>
+      <div class="sub-tab" onclick="switchSub('day','resources')">当日资源</div>
+    </div>
+    <div class="sub-panel active" id="day-coach"><div id="day-coach-cards"></div></div>
+    <div class="sub-panel" id="day-records"><div class="tbox"><table><thead><tr><th>日期</th><th>门店</th><th>教练</th><th>客户</th><th>卡种</th><th class="num">金额</th><th>类型</th><th>来源</th></tr></thead><tbody id="day-records-tb"></tbody></table></div></div>
+    <div class="sub-panel" id="day-resources"><div class="tbox"><table><thead><tr><th>日期</th><th>门店</th><th>姓名</th><th>来源</th><th>意向</th><th>负责人</th><th>状态</th></tr></thead><tbody id="day-res-tb"></tbody></table></div></div>
+  </div>
+  <!-- 周报 -->
+  <div class="dim-panel" id="dim-week">
+    <div class="date-row"><label>查看周次</label><select id="weekSelect"><option>加载中...</option></select><button class="date-query-btn" id="weekQueryBtn" type="button">查询</button></div>
+    <div class="kpi-grid" id="week-kpi"></div>
+    <div class="store-grid" id="week-stores"></div>
+    <div class="card"><div class="card-title">本周转化漏斗</div><div class="funnel" id="week-funnel"></div></div>
+    <div class="card"><div class="card-title">本周每日业绩趋势</div><div id="week-trend-wrap"></div></div>
+  </div>
+  <!-- 月报 -->
+  <div class="dim-panel" id="dim-month">
+    <div class="date-row"><label>查看月份</label><select id="monthSelect"><option>加载中...</option></select><button class="date-query-btn" id="monthQueryBtn" type="button">查询</button></div>
+    <div class="kpi-grid" id="month-kpi"></div>
+    <div class="store-grid" id="month-stores"></div>
+    <div class="card"><div class="card-title">月度转化漏斗</div><div class="funnel" id="month-funnel"></div></div>
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="switchSub('month','coach')">教练综合排行</div>
+      <div class="sub-tab" onclick="switchSub('month','trial')">体验转化</div>
+      <div class="sub-tab" onclick="switchSub('month','resources')">资源明细</div>
+    </div>
+    <div class="sub-panel active" id="month-coach"><div id="month-coach-cards"></div></div>
+    <div class="sub-panel" id="month-trial"><div class="tbox"><table><thead><tr><th>教练</th><th>门店</th><th class="num">体验人数</th><th class="num">成交人数</th><th class="num">转化率</th><th class="num">跨日成交</th><th>备注</th></tr></thead><tbody id="month-trial-tb"></tbody></table></div></div>
+    <div class="sub-panel" id="month-resources"><div class="tbox"><table><thead><tr><th>月份</th><th>门店</th><th>客户</th><th>来源</th><th>负责教练</th><th>到店</th><th>成交</th><th>备注</th></tr></thead><tbody id="month-res-tb"></tbody></table></div></div>
+  </div>
+  <!-- 季报 -->
+  <div class="dim-panel" id="dim-quarter">
+    <div class="date-row"><label>查看季度</label><select id="quarterSelect"><option>加载中...</option></select><button class="date-query-btn" id="quarterQueryBtn" type="button">查询</button></div>
+    <div class="kpi-grid" id="quarter-kpi"></div>
+    <div class="store-grid" id="quarter-stores"></div>
+    <div class="card"><div class="card-title">季度月度趋势</div><div id="quarter-trend-wrap"></div></div>
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="switchSub('quarter','coach')">教练综合排行</div>
+      <div class="sub-tab" onclick="switchSub('quarter','months')">月度明细</div>
+    </div>
+    <div class="sub-panel active" id="quarter-coach"><div id="quarter-coach-cards"></div></div>
+    <div class="sub-panel" id="quarter-months"><div class="tbox"><table><thead><tr><th>月份</th><th class="num">业绩</th><th class="num">成交</th><th class="num">课时</th><th class="num">资源</th><th class="num">到店</th><th class="num">综合完成率</th></tr></thead><tbody id="quarter-months-tb"></tbody></table></div></div>
+  </div>
+  <!-- 年报 -->
+  <div class="dim-panel" id="dim-year">
+    <div class="date-row"><label>查看年份</label><select id="yearSelect"><option>加载中...</option></select><button class="date-query-btn" id="yearQueryBtn" type="button">查询</button></div>
+    <div class="kpi-grid" id="year-kpi"></div>
+    <div class="store-grid" id="year-stores"></div>
+    <div class="card"><div class="card-title">年度月度趋势</div><div id="year-trend-wrap"></div></div>
+    <div class="sub-tabs">
+      <div class="sub-tab active" onclick="switchSub('year','coach')">教练综合排行</div>
+      <div class="sub-tab" onclick="switchSub('year','quarters')">季度汇总</div>
+    </div>
+    <div class="sub-panel active" id="year-coach"><div id="year-coach-cards"></div></div>
+    <div class="sub-panel" id="year-quarters"><div class="tbox"><table><thead><tr><th>季度</th><th class="num">业绩</th><th class="num">成交</th><th class="num">课时</th><th class="num">资源</th><th class="num">到店</th></tr></thead><tbody id="year-quarters-tb"></tbody></table></div></div>
+  </div>
+</main>
+</div>
+<script>
+// ── 全局数据 ──
+let G = { rev: {}, res: {}, hrs: {}, agg: {} };
+
+// ── 工具函数 ──
+const fmt = v => v == null ? '—' : v;
+const fmtRmb = v => 'RMB ' + Number(v||0).toLocaleString('zh-CN',{maximumFractionDigits:0});
+const rateColor = r => { const n=parseFloat(r); return n>=80?'ok':n>=40?'warn':'danger'; };
+const rkHtml = i => `<span class="rk ${i===0?'r1':i===1?'r2':i===2?'r3':''}">${i+1}</span>`;
+
+function kpiHtml(items) {
+  return items.map(([label,val,sub])=>`<div class="kpi"><div class="k-label">${label}</div><div class="k-val">${val}</div><div class="k-sub">${sub||''}</div></div>`).join('');
+}
+
+function storeCardsHtml(stores, extraRows) {
+  const cls = ['a','b'];
+  return stores.map((s,i)=>{
+    const revRate = parseFloat(s.revenue_rate||'0');
+    const hrsRate = parseFloat(s.hours_rate||'0');
+    const extra = (extraRows||[])[i] || [];
+    return `<div class="store-card ${cls[i]}">
+      <div class="sc-head"><span class="sc-name">${s.store}</span><span class="pill">综合 ${s.combined_rate||s.revenue_rate||'0%'}</span></div>
+      <div class="sc-metrics">
+        <div class="sc-m"><span>业绩</span><strong>${fmtRmb(s.revenue)}</strong></div>
+        <div class="sc-m"><span>课时</span><strong>${s.hours||0}</strong></div>
+        <div class="sc-m"><span>成交</span><strong>${s.deals||0}</strong></div>
+        ${extra.map(([l,v])=>`<div class="sc-m"><span>${l}</span><strong>${v}</strong></div>`).join('')}
+      </div>
+      <div class="bar-wrap"><div class="bar-label"><span>业绩进度</span><span>${s.revenue_rate||'0%'} / 目标 ${fmtRmb(s.revenue_target)}</span></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(revRate,100)}%"></div></div></div>
+      ${s.hours_target?`<div class="bar-wrap" style="margin-top:6px"><div class="bar-label"><span>课时进度</span><span>${s.hours_rate||'0%'} / 目标 ${s.hours_target} 节</span></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(hrsRate,100)}%;opacity:.75"></div></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function funnelHtml(steps) {
+  return steps.map((s,i)=>`
+    ${i>0?'<div class="f-arrow">›</div>':''}
+    <div class="f-step"><div class="f-num">${s.num}</div><div class="f-label">${s.label}</div>${s.rate?`<div class="f-rate">转化 ${s.rate}</div>`:''}</div>
+  `).join('');
+}
+
+function trendBarsHtml(items, maxVal) {
+  const max = maxVal || Math.max(...items.map(x=>x.val), 1);
+  return items.map(x=>`
+    <div class="trend-bar-row">
+      <div class="trend-bar-label">${x.label}</div>
+      <div class="trend-bar-bg"><div class="trend-bar-fill" style="width:${Math.round(x.val/max*100)}%"><span>${fmtRmb(x.val)}</span></div></div>
+    </div>
+  `).join('');
+}
+
+function coachCardsHtml(stats) {
+  if(!stats || !stats.length) return '<div style="color:var(--muted);font-size:13px;padding:20px;text-align:center">暂无教练数据</div>';
+  const medals = ['🥇','🥈','🥉'];
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:4px">${
+    stats.map((c,i)=>{
+      const trialRate = parseFloat(c.trial_rate||'0');
+      const trialColor = trialRate>=60?'var(--ok)':trialRate>=30?'var(--warn)':'var(--danger)';
+      return `<div style="background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;position:relative">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div>
+            <div style="font-size:18px;font-weight:700">${medals[i]||rkHtml(i)} ${c.coach}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">${c.store}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--muted)">综合评分</div>
+            <div style="font-size:20px;font-weight:700;color:var(--brand)">${Math.round(c.score||0)}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="padding:10px;border-radius:12px;background:var(--bg)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">总业绩</div>
+            <div style="font-size:16px;font-weight:700">${fmtRmb(c.revenue)}</div>
+          </div>
+          <div style="padding:10px;border-radius:12px;background:var(--bg)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">课时数</div>
+            <div style="font-size:16px;font-weight:700">${c.hours||0} <span style="font-size:12px;font-weight:400">节</span></div>
+          </div>
+          <div style="padding:10px;border-radius:12px;background:var(--bg)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">体验转化率</div>
+            <div style="font-size:16px;font-weight:700;color:${trialColor}">${c.trial_rate||'0%'}</div>
+            <div style="font-size:10px;color:var(--muted)">${c.trial_deals||0}/${c.trial||0} 人</div>
+          </div>
+          <div style="padding:10px;border-radius:12px;background:var(--bg)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">转介绍</div>
+            <div style="font-size:16px;font-weight:700;color:var(--ok)">${c.referrals||0} <span style="font-size:12px;font-weight:400">人</span></div>
+            <div style="font-size:10px;color:var(--muted)">续费 ${c.renewals||0} 人</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+function coachRankHtml(list, valKey, fmtFn) {
+  return list.map((c,i)=>`<tr><td>${rkHtml(i)}</td><td>${c.coach}</td><td>${c.store}</td><td class="num">${(fmtFn||fmt)(c[valKey])}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">暂无数据</td></tr>';
+}
+
+function mergeDetailRows(baseRows, overrideRows) {
+  const detailMap = new Map();
+  (baseRows || []).forEach(row => detailMap.set(`${row[0]}|${row[1]}|${row[2]}`, row.slice()));
+  (overrideRows || []).forEach(row => {
+    const key = `${row[0]}|${row[1]}|${row[2]}`;
+    const merged = detailMap.get(key) || [row[0], row[1], row[2], "0", "RMB 0", "0", "0", "0", "0", "-"];
+    for (let index = 3; index <= 8; index += 1) {
+      if (row[index] !== undefined && row[index] !== "" && row[index] !== "0" && row[index] !== "RMB 0") {
+        merged[index] = row[index];
+      }
+    }
+    merged[9] = row[9] || merged[9] || "-";
+    detailMap.set(key, merged);
+  });
+  return Array.from(detailMap.values());
+}
+
+// ── 维度切换 ──
+function switchDim(name) {
+  document.querySelectorAll('.dim-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['day','week','month','quarter','year'][i]===name);
+  });
+  document.querySelectorAll('.dim-panel').forEach(p=>{
+    p.classList.toggle('active',p.id==='dim-'+name);
+  });
+}
+
+function switchSub(dim, name) {
+  const panel = document.getElementById('dim-'+dim);
+  panel.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+  panel.querySelectorAll('.sub-panel').forEach(p=>p.classList.remove('active'));
+  const tabs = panel.querySelectorAll('.sub-tab');
+  const panels = panel.querySelectorAll('.sub-panel');
+  const names = Array.from(tabs).map(t=>t.getAttribute('onclick').match(/'([^']+)'$/)[1]);
+  const idx = names.indexOf(name);
+  if(idx>=0){ tabs[idx].classList.add('active'); panels[idx].classList.add('active'); }
+}
+
+// ── 日报日期三联选择器 ──
+function initDayPicker() {
+  const sortedDates = (G.rev.daily_history?.available_dates || []).slice().sort((a,b)=>b.localeCompare(a));
+  const availDates = new Set(sortedDates);
+  const latest = sortedDates[0] || new Date().toISOString().slice(0,10);
+  const [iy, im, id] = latest.split('-').map(Number);
+  const now = new Date();
+  const curYear = now.getFullYear();
+
+  const selY = document.getElementById('dayPickYear');
+  const selM = document.getElementById('dayPickMonth');
+  const selD = document.getElementById('dayPickDay');
+  const status = document.getElementById('dayPickStatus');
+  const hidden = document.getElementById('daySelect');
+
+  selY.innerHTML = '';
+  for(let y=curYear;y>=2025;y--) selY.innerHTML += `<option value="${y}">${y}</option>`;
+  selY.value = iy;
+
+  selM.innerHTML = '';
+  for(let m=1;m<=12;m++) selM.innerHTML += `<option value="${String(m).padStart(2,'0')}">${m}</option>`;
+  selM.value = String(im).padStart(2,'0');
+
+  function refreshDays(keepDay) {
+    const maxDay = new Date(Number(selY.value), Number(selM.value), 0).getDate();
+    selD.innerHTML = '';
+    for(let d=1;d<=maxDay;d++) selD.innerHTML += `<option value="${String(d).padStart(2,'0')}">${d}</option>`;
+    selD.value = String(Math.min(keepDay||id, maxDay)).padStart(2,'0');
+  }
+  refreshDays(id);
+
+  function sync(shouldRender) {
+    const key = `${selY.value}-${selM.value}-${selD.value}`;
+    const has = availDates.has(key);
+    hidden.innerHTML = `<option value="${key}">${key}</option>`;
+    hidden.value = key;
+    if(status) {
+      status.textContent = has
+        ? (shouldRender ? '已查询' : '已选择，点击查询')
+        : '暂无数据';
+      status.style.color = has ? 'var(--muted)' : 'var(--danger)';
+    }
+    if(shouldRender && has) {
+      renderDay();
+      if(status) {
+        status.textContent = '已查询';
+        status.style.color = 'var(--ok)';
+      }
+    }
+  }
+
+  selY.onchange = () => { refreshDays(); sync(false); };
+  selM.onchange = () => { refreshDays(Number(selD.value)); sync(false); };
+  selD.onchange = () => sync(false);
+  const queryBtn = document.getElementById('dayDateQueryBtn');
+  if(queryBtn) queryBtn.onclick = () => sync(true);
+  sync(true);
+}
+
+function onDayPickChange() {} // 由 initDayPicker 内的 onchange 处理，此函数为占位
+
+// ── 日报 ──
+function renderDay() {
+  const sel = document.getElementById('daySelect');
+  const date = sel.value;
+  const snap = G.rev.daily_history?.by_date?.[date];
+  if(!snap) return;
+
+  const overview = snap.overview || [];
+  const getOv = label => { const r=overview.find(x=>x[0]===label); return r?r[1]:'—'; };
+  document.getElementById('day-kpi').innerHTML = kpiHtml([
+    ['今日业绩', getOv('今日总业绩'), '图片识别'],
+    ['今日课时', getOv('今日总课时'), '课时报表'],
+    ['今日新增资源', getOv('今日新增资源'), '问卷星'],
+    ['今日成交', getOv('今日成交人数'), '人'],
+    ['本月完成度', getOv('本月目标完成度'), '业绩+课时综合'],
+  ]);
+
+  const stores = snap.stores || [];
+  const storeData = stores.map(s=>({
+    store: s[0], revenue: parseFloat((s[3]||'0').replace(/[^0-9.]/g,'')),
+    revenue_target: 0, revenue_rate: s[7]||'0%',
+    hours: parseInt(s[4]||0), hours_target: 0, hours_rate: '—',
+    deals: 0, combined_rate: s[7]||'0%',
+  }));
+  document.getElementById('day-stores').innerHTML = storeCardsHtml(storeData);
+
+  // 漏斗（日维度：资源→到店→体验→成交）
+  const daily = snap.daily || [];
+  const getD = label => { const r=daily.find(x=>x[0]===label); return r?parseInt(r[3]||0):0; };
+  const res = getD('今日新增资源'), deals = getD('今日成交人数');
+  document.getElementById('day-funnel').innerHTML = funnelHtml([
+    {label:'今日资源', num:res, rate:''},
+    {label:'今日课时', num:getD('今日总课时'), rate:''},
+    {label:'今日成交', num:deals, rate: res?Math.round(deals/res*100)+'%':'—'},
+  ]);
+
+  // 教练明细 → 综合卡片（从 details 构建临时 stats）
+  const courseDetails = (G.hrs.coach_daily_breakdown || [])
+    .filter(row => row[0] === date)
+    .map(row => [row[0], row[1], row[2], "0", "RMB 0", String(row[3] || 0), "0", "0", "0", "课时数据"]);
+  const details = mergeDetailRows(snap.details || [], courseDetails);
+  const dayCoachMap = {};
+  details.forEach(r => {
+    const key = `${r[2]}|${r[1]}`;
+    if(!dayCoachMap[key]) dayCoachMap[key] = {coach:r[2]||'—', store:r[1]||'—', revenue:0, hours:0, students:0, trial:0, trial_deals:0, trial_rate:'0%', renewals:0, referrals:0, cross_day:0, score:0};
+    const rev = parseFloat((r[4]||'0').replace(/[^0-9.]/g,''));
+    dayCoachMap[key].revenue += rev;
+    dayCoachMap[key].hours += parseInt(r[5]||0);
+    dayCoachMap[key].trial_deals += parseInt(r[6]||0);
+    dayCoachMap[key].renewals += parseInt(r[7]||0);
+    dayCoachMap[key].referrals += parseInt(r[8]||0);
+  });
+  // 补充体验转化（从月度数据）
+  (G.rev.trial_conversion||[]).forEach(row => {
+    const key = `${row[0]}|${row[1]}`;
+    if(dayCoachMap[key]) {
+      dayCoachMap[key].trial = parseInt(row[2]||0);
+      dayCoachMap[key].trial_deals = parseInt(row[3]||0);
+      dayCoachMap[key].trial_rate = row[4]||'0%';
+      dayCoachMap[key].cross_day = parseInt(row[5]||0);
+    }
+  });
+  const dayStats = Object.values(dayCoachMap).map(c => {
+    c.score = c.revenue/10000 + c.hours*0.5 + c.referrals*5;
+    return c;
+  }).sort((a,b)=>b.score-a.score);
+  document.getElementById('day-coach-cards').innerHTML = coachCardsHtml(dayStats);
+
+  // 成交记录
+  const records = (G.rev.today_records||[]).filter(r=>r.date===date);
+  document.getElementById('day-records-tb').innerHTML = records.map(r=>{
+    const tc = r.purchase_type==='续费'?'warn':r.purchase_type==='成交'?'ok':'muted';
+    return `<tr><td>${r.date}</td><td>${r.store_name}</td><td>${r.coach}</td><td><strong>${r.member_name}</strong></td><td>${r.card_name}</td><td class="num">RMB ${(r.amount||0).toLocaleString()}</td><td><span class="tag ${tc}">${r.purchase_type}</span></td><td>${r.source||'—'}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">暂无成交记录</td></tr>';
+
+  // 当日资源
+  const resDet = G.res.dailyDetails || [];
+  const dayRes = resDet.filter(r=>r[0]===date);
+  document.getElementById('day-res-tb').innerHTML = (dayRes.length?dayRes:resDet).map(r=>`
+    <tr><td>${r[0]}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td><td>${r[3]}</td>
+    <td style="font-size:11px;max-width:140px">${r[4]||'—'}</td><td>${r[5]||'前台池'}</td>
+    <td><span class="tag muted">${r[6]||'—'}</span></td></tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">暂无资源数据</td></tr>';
+}
+
+// ── 周报 ──
+function renderWeek() {
+  const key = document.getElementById('weekSelect').value;
+  const w = G.agg.weekly?.[key];
+  if(!w) return;
+
+  document.getElementById('week-kpi').innerHTML = kpiHtml([
+    ['周业绩', fmtRmb(w.total_revenue), w.date_range],
+    ['周课时', w.total_hours||0, '节'],
+    ['周新增资源', w.total_resources||0, '条'],
+    ['周成交', w.total_deals||0, '人'],
+    ['统计天数', w.days||0, '天'],
+  ]);
+
+  const stores = w.stores || [];
+  const storeData = stores.map(s=>({
+    store: s.store, revenue: s.revenue, revenue_target: 0, revenue_rate: '—',
+    hours: s.hours, hours_target: 0, hours_rate: '—', deals: 0, combined_rate: '—',
+  }));
+  document.getElementById('week-stores').innerHTML = storeCardsHtml(storeData);
+
+  const total = w.total_resources||0, deals = w.total_deals||0;
+  document.getElementById('week-funnel').innerHTML = funnelHtml([
+    {label:'本周资源', num:total, rate:''},
+    {label:'本周课时', num:w.total_hours||0, rate:''},
+    {label:'本周成交', num:deals, rate:total?Math.round(deals/total*100)+'%':'—'},
+  ]);
+
+  // 每日趋势（从 daily_history 提取本周各日）
+  const byDate = G.rev.daily_history?.by_date || {};
+  const weekDays = Object.keys(byDate).filter(d=>{
+    const snap = byDate[d];
+    return snap && w.date_range && d >= w.date_range.split(' ~ ')[0] && d <= w.date_range.split(' ~ ')[1];
+  }).sort();
+  const trendItems = weekDays.map(d=>{
+    const daily = byDate[d]?.daily || [];
+    const revRow = daily.find(r=>r[0]==='今日总业绩');
+    const val = revRow ? parseFloat((revRow[3]||'0').replace(/[^0-9.]/g,'')) : 0;
+    return {label: d.slice(5), val};
+  });
+  document.getElementById('week-trend-wrap').innerHTML = trendItems.length ? trendBarsHtml(trendItems) : '<div style="color:var(--muted);font-size:13px;padding:10px">暂无每日数据</div>';
+}
+
+// ── 月报 ──
+function renderMonth() {
+  const key = document.getElementById('monthSelect').value;
+  const m = G.agg.monthly?.[key];
+  if(!m) return;
+
+  document.getElementById('month-kpi').innerHTML = kpiHtml([
+    ['月度业绩', fmtRmb(m.total_revenue), '本月累计'],
+    ['月度课时', m.total_hours||0, '节'],
+    ['月度新增资源', m.total_resources||0, '条'],
+    ['月度成交', m.total_deals||0, '人'],
+    ['综合完成率', m.combined_rate||'0%', '业绩60%+课时40%'],
+  ]);
+
+  document.getElementById('month-stores').innerHTML = storeCardsHtml(m.stores||[]);
+
+  const res=m.total_resources||0, arr=m.total_arrived||0, deals=m.total_deals||0;
+  const trial = (m.trial_conversion||[]).reduce((s,r)=>s+parseInt(r[2]||0),0);
+  document.getElementById('month-funnel').innerHTML = funnelHtml([
+    {label:'本月资源', num:res, rate:''},
+    {label:'到店人数', num:arr, rate:res?Math.round(arr/res*100)+'%':'—'},
+    {label:'体验人数', num:trial, rate:arr?Math.round(trial/arr*100)+'%':'—'},
+    {label:'成交人数', num:deals, rate:trial?Math.round(deals/trial*100)+'%':'—'},
+  ]);
+
+  document.getElementById('month-coach-cards').innerHTML = coachCardsHtml(m.coach_stats||[]);
+
+  document.getElementById('month-trial-tb').innerHTML = (m.trial_conversion||[]).map(r=>`
+    <tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td>
+    <td class="num"><span class="tag ${rateColor(parseFloat(r[4]))}">${r[4]}</span></td>
+    <td class="num">${r[5]}</td><td style="font-size:11px;color:var(--muted)">${r[6]||'—'}</td></tr>
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">暂无数据</td></tr>';
+
+  // 月度资源明细（从实时 resources JSON，仅当前月有详情）
+  const resDet = G.res.monthlyDetails || [];
+  document.getElementById('month-res-tb').innerHTML = resDet.map(r=>{
+    const arrTag = r[6]==='已到店'?'ok':'muted';
+    const dealTag = r[7]==='已成交'?'ok':r[7]==='未成交'?'danger':'muted';
+    return `<tr><td>${r[0]}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td>${r[5]||'—'}</td><td><span class="tag ${arrTag}">${r[6]}</span></td><td><span class="tag ${dealTag}">${r[7]}</span></td><td style="font-size:11px;color:var(--muted)">${r[8]||'—'}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">暂无资源明细（仅当前月可查）</td></tr>';
+}
+
+// ── 季报 ──
+function renderQuarter() {
+  const key = document.getElementById('quarterSelect').value;
+  const q = G.agg.quarterly?.[key];
+  if(!q) return;
+
+  document.getElementById('quarter-kpi').innerHTML = kpiHtml([
+    ['季度业绩', fmtRmb(q.total_revenue), q.months?.join(' / ')||''],
+    ['季度课时', q.total_hours||0, '节'],
+    ['季度新增资源', q.total_resources||0, '条'],
+    ['季度成交', q.total_deals||0, '人'],
+    ['包含月数', (q.months||[]).length, '个月'],
+  ]);
+
+  document.getElementById('quarter-stores').innerHTML = storeCardsHtml(q.stores||[]);
+
+  // 月度趋势
+  const trend = q.trend || [];
+  const maxRev = Math.max(...trend.map(t=>t.revenue), 1);
+  document.getElementById('quarter-trend-wrap').innerHTML = trendBarsHtml(
+    trend.map(t=>({label:t.month, val:t.revenue})), maxRev
+  );
+
+  document.getElementById('quarter-coach-cards').innerHTML = coachCardsHtml(q.coach_stats||[]);
+
+  document.getElementById('quarter-months-tb').innerHTML = (q.trend||[]).map(t=>{
+    const ms = G.agg.monthly?.[t.month];
+    return `<tr><td>${t.month}</td><td class="num">${fmtRmb(t.revenue)}</td><td class="num">${t.deals}</td><td class="num">${t.hours}</td><td class="num">${t.resources}</td><td class="num">${t.arrived}</td><td class="num"><span class="tag ${rateColor(parseFloat(ms?.combined_rate||'0'))}">${ms?.combined_rate||'—'}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">暂无数据</td></tr>';
+}
+
+// ── 年报 ──
+function renderYear() {
+  const key = document.getElementById('yearSelect').value;
+  const y = G.agg.yearly?.[key];
+  if(!y) return;
+
+  document.getElementById('year-kpi').innerHTML = kpiHtml([
+    ['年度业绩', fmtRmb(y.total_revenue), key+'年'],
+    ['年度课时', y.total_hours||0, '节'],
+    ['年度新增资源', y.total_resources||0, '条'],
+    ['年度成交', y.total_deals||0, '人'],
+    ['包含月数', (y.months||[]).length, '个月'],
+  ]);
+
+  document.getElementById('year-stores').innerHTML = storeCardsHtml(y.stores||[]);
+
+  const trend = y.trend || [];
+  const maxRev = Math.max(...trend.map(t=>t.revenue), 1);
+  document.getElementById('year-trend-wrap').innerHTML = trendBarsHtml(
+    trend.map(t=>({label:t.month, val:t.revenue})), maxRev
+  );
+
+  document.getElementById('year-coach-cards').innerHTML = coachCardsHtml(y.coach_stats||[]);
+
+  // 季度汇总
+  const quarters = Object.entries(G.agg.quarterly||{}).filter(([k])=>k.startsWith(key));
+  document.getElementById('year-quarters-tb').innerHTML = quarters.map(([qk,q])=>`
+    <tr><td>${qk}</td><td class="num">${fmtRmb(q.total_revenue)}</td><td class="num">${q.total_deals}</td><td class="num">${q.total_hours}</td><td class="num">${q.total_resources}</td><td class="num">${q.total_arrived}</td></tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">暂无季度数据</td></tr>';
+}
+
+// ── 初始化 ──
+Promise.all([
+  fetch('/data/staff-revenue.json').then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('/data/staff-resources.json').then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('/data/staff-admin-course-hours.json').then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('/data/staff-aggregates.json').then(r=>r.ok?r.json():null).catch(()=>null),
+]).then(([rev, res, hrs, agg]) => {
+  G.rev = rev || {};
+  G.res = res || {};
+  G.hrs = hrs || {};
+  G.agg = agg || {};
+
+  document.getElementById('updatedAt').textContent = '数据更新：' + (agg?.updated_at || rev?.updated_at || '—');
+
+  const alert = res?.hero?.alert;
+  if(alert){ document.getElementById('alertBar').style.display='flex'; document.getElementById('alertText').textContent=alert; }
+
+  // 日报：三联日期选择器
+  initDayPicker();
+
+  // 周报
+  const weeks = Object.keys(G.agg.weekly||{}).sort().reverse();
+  const weekEl = document.getElementById('weekSelect');
+  weekEl.innerHTML = weeks.map(w=>`<option value="${w}">${w} (${G.agg.weekly[w].date_range||''})</option>`).join('') || '<option value="">暂无周数据</option>';
+  const weekBtn = document.getElementById('weekQueryBtn');
+  if(weekBtn) weekBtn.onclick = renderWeek;
+  if(weeks.length) renderWeek();
+
+  // 月报
+  const months = G.agg.available_months || [];
+  const monthEl = document.getElementById('monthSelect');
+  monthEl.innerHTML = months.map(m=>`<option value="${m}">${m}</option>`).join('') || '<option value="">暂无月度数据</option>';
+  const monthBtn = document.getElementById('monthQueryBtn');
+  if(monthBtn) monthBtn.onclick = renderMonth;
+  if(months.length) renderMonth();
+
+  // 季报
+  const quarters = Object.keys(G.agg.quarterly||{}).sort().reverse();
+  const quarterEl = document.getElementById('quarterSelect');
+  quarterEl.innerHTML = quarters.map(q=>`<option value="${q}">${q}</option>`).join('') || '<option value="">暂无季度数据</option>';
+  const quarterBtn = document.getElementById('quarterQueryBtn');
+  if(quarterBtn) quarterBtn.onclick = renderQuarter;
+  if(quarters.length) renderQuarter();
+
+  // 年报
+  const years = Object.keys(G.agg.yearly||{}).sort().reverse();
+  const yearEl = document.getElementById('yearSelect');
+  yearEl.innerHTML = years.map(y=>`<option value="${y}">${y}年</option>`).join('') || '<option value="">暂无年度数据</option>';
+  const yearBtn = document.getElementById('yearQueryBtn');
+  if(yearBtn) yearBtn.onclick = renderYear;
+  if(years.length) renderYear();
+});
+</script>
+</body>
+</html>

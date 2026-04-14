@@ -1,0 +1,5 @@
+# Mac mini 定时采集任务（已部署，路径 /var/root/ai_worker）
+# 每小时整点运行，覆盖 09:00 - 24:00
+
+0 9-23 * * * /var/root/ai_worker/mac_mini/collect_and_sync.sh >> /var/root/ai_worker/logs/cron.log 2>&1
+0 0 * * * /var/root/ai_worker/mac_mini/collect_and_sync.sh >> /var/root/ai_worker/logs/cron.log 2>&1

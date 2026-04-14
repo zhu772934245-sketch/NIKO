@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LATTE Staff Admin Dashboard</title>
+<style>
+:root{--bg:#f6f1ee;--card:#fffaf7;--text:#2f2623;--muted:#7b6d66;--line:#ead9cf;--brand:#b98367;--brand2:#7d8fa3;--ok:#4f8c67;--danger:#c45151;--shadow:0 14px 34px rgba(93,64,51,.08)}
+*{box-sizing:border-box} body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:radial-gradient(circle at top right, rgba(204,160,133,.18), transparent 25%),var(--bg);color:var(--text)}
+a{text-decoration:none;color:inherit} .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{padding:24px 18px;border-right:1px solid var(--line);background:rgba(255,250,247,.9)} .brand{font-size:32px;font-weight:700;margin:6px 0 22px} .brand small{display:block;margin-top:8px;font-size:12px;letter-spacing:.2em;color:var(--muted)}
+.menu{display:flex;flex-direction:column;gap:10px} .menu a{padding:14px 16px;border-radius:16px;color:var(--muted)} .menu a.active,.menu a:hover{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text)}
+.side-note{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg, rgba(185,131,103,.12), rgba(125,143,163,.1));color:var(--muted);line-height:1.7;font-size:14px}
+.content{padding:24px} .card{background:rgba(255,250,247,.9);border:1px solid rgba(255,255,255,.8);border-radius:28px;box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+.hero{display:grid;grid-template-columns:1.3fr .9fr;gap:16px} .eyebrow{display:inline-block;padding:8px 14px;border-radius:999px;background:#f1e4dc;color:#8d624f;letter-spacing:.18em;font-size:12px;text-transform:uppercase;margin-bottom:16px}
+h1,h2,h3,p{margin:0} h1{font-size:40px;margin-bottom:14px} p{color:var(--muted);line-height:1.8}
+.toolbar,.grid4,.grid2,.actions{display:grid;gap:14px} .toolbar{grid-template-columns:repeat(5,1fr);margin-top:18px} .grid4{grid-template-columns:repeat(4,1fr)} .grid2{grid-template-columns:1fr 1fr}
+.chip,.btn,.ghost{padding:14px 16px;border-radius:18px;font:inherit} .chip{border:1px solid var(--line);background:#fff;text-align:left} .chip span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.chip.date-chip{border-color:var(--brand);background:linear-gradient(135deg,rgba(185,131,103,.06),rgba(255,250,247,1));cursor:pointer;grid-column:span 2}
+.chip.date-chip .date-chip-label{font-size:11px;font-weight:600;color:var(--brand);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.date-parts{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.date-part{border:1px solid var(--line);background:#fff;color:var(--text);font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:4px 6px;outline:none;cursor:pointer}
+.date-part:focus{border-color:var(--brand)}
+.date-sep{font-size:13px;color:var(--muted);font-weight:400}
+.date-query-btn{border:0;background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:7px 13px;cursor:pointer;box-shadow:0 8px 16px rgba(185,131,103,.16)}
+.date-query-btn:hover{filter:brightness(.97)}
+.date-chip-hint{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+.btn{background:var(--brand);color:#fff;border:none} .ghost{background:transparent;border:1px solid var(--line)} .actions{grid-template-columns:auto auto auto;justify-content:start;margin-top:14px}
+.task-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px}
+.task-head p{max-width:620px;font-size:14px}.task-status{padding:8px 12px;border-radius:8px;background:#eef3f0;color:var(--ok);font-size:12px;font-weight:700;white-space:nowrap}
+.task-center{margin-top:18px;display:grid;grid-template-columns:minmax(300px,.72fr) 1.28fr;gap:18px;align-items:stretch}
+.task-intro{display:grid;align-content:space-between;gap:18px;padding:18px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.task-intro h3{font-size:24px;margin:0 0 8px}.task-intro p{font-size:14px}.task-tip{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}
+.task-primary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.task-primary a{border-radius:8px;padding:15px 16px;font-size:14px;font-weight:700;text-align:center}
+.task-primary .btn{box-shadow:0 10px 20px rgba(185,131,103,.18)}.task-primary .ghost{background:#fff}
+.task-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.task-group{padding:18px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.68)}.task-group strong{display:block;font-size:14px;color:var(--text);font-weight:700;margin-bottom:12px}
+.task-links{display:grid;gap:10px}.task-links a{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-radius:8px;padding:13px 14px;background:#fff;border:1px solid var(--line);font-size:14px;line-height:1.35;transition:.18s ease}
+.task-links a span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.task-links a::after{content:"›";color:var(--brand);font-weight:700}.task-links a:hover{border-color:var(--brand);box-shadow:0 8px 20px rgba(93,64,51,.08);transform:translateY(-1px)}
+.task-links a.primary{background:var(--brand);border-color:var(--brand);color:#fff}.task-links a.primary span,.task-links a.primary::after{color:#fff}.task-links a.subtle{background:transparent}
+.sidepanel{padding:20px;border-radius:24px;background:linear-gradient(145deg, rgba(185,131,103,.16), rgba(125,143,163,.13));border:1px solid var(--line)} .sidepanel .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed rgba(141,98,79,.18)} .sidepanel .row:last-child{border-bottom:none}
+.metric{padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line)} .metric .label{font-size:13px;color:var(--muted);margin-bottom:10px} .metric .value{font-size:32px;font-weight:700;margin-bottom:8px} .metric .delta{font-size:13px;color:var(--ok)} .metric .delta.down{color:var(--danger)}
+.store{padding:22px;border-radius:24px;color:#fff} .store.a{background:linear-gradient(135deg,#ba7c60,#8f5f4c)} .store.b{background:linear-gradient(135deg,#8397ad,#607384)} .storehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.pill{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px}
+.storegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px} .storeitem{padding:12px;border-radius:16px;background:rgba(255,255,255,.12)} .storeitem span{display:block;font-size:12px;opacity:.85;margin-bottom:8px}
+.tablebox{padding:18px;border-radius:22px;background:#fff;border:1px solid var(--line)} table{width:100%;border-collapse:collapse} th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px} th{color:var(--muted)} tr:last-child td{border-bottom:none}.num{text-align:right}
+.diag{display:grid;gap:12px} .diag div{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.hero,.toolbar,.grid4,.grid2,.task-center,.task-groups,.task-primary{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.task-head{display:block}.task-status{display:inline-block;margin-top:12px}.sidebar{border-right:none;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">LATTE<small>OPERATIONS CONTROL</small></div>
+<nav class="menu">
+<a class="active" href="#overview">&#x603B;&#x89C8;&#x9996;&#x9875;</a>
+<a href="/staff-daily-all.html">&#x6BCF;&#x65E5;&#x6240;&#x6709;&#x6570;&#x636E;</a>
+<a href="/staff-resources.html">&#x65B0;&#x589E;&#x8D44;&#x6E90;</a>
+<a href="/workflow-monitor.html">工作流监控</a>
+<a href="/staff-crm.html">&#x8D44;&#x6E90;&#x8DDF;&#x8FDB;CRM</a>
+<a href="/staff-coach-targets.html">&#x6559;&#x7EC3;&#x76EE;&#x6807;</a>
+<a href="/staff-coach-revenue.html">&#x6559;&#x7EC3;&#x4E1A;&#x7EE9;&#x660E;&#x7EC6;</a>
+<a href="#daily">&#x6BCF;&#x65E5;&#x8FD0;&#x8425;</a>
+<a href="#monthly">&#x6708;&#x5EA6;&#x7ECF;&#x8425;</a>
+<a href="#coach">&#x6559;&#x7EC3;&#x6570;&#x636E;</a>
+<a href="#compare">&#x95E8;&#x5E97;&#x5BF9;&#x6BD4;</a>
+<a href="#detail">&#x6570;&#x636E;&#x660E;&#x7EC6;</a>
+</nav>
+<div class="side-note">&#x53CC;&#x5E97;&#x8FD0;&#x8425;&#x9A7E;&#x9A76;&#x8231;&#x7B80;&#x5316;&#x7248;&#x3002;<br />&#x5F53;&#x524D;&#x9875;&#x9762;&#x5DF2;&#x7ECF;&#x53EF;&#x6B63;&#x5E38;&#x663E;&#x793A;&#x4E2D;&#x6587;&#xFF0C;&#x540E;&#x7EED;&#x53EF;&#x76F4;&#x63A5;&#x63A5;&#x771F;&#x5B9E;&#x6570;&#x636E;&#x3002;</div>
+</aside>
+<main class="content">
+<section class="card hero">
+<div>
+<span class="eyebrow">STAFF ADMIN</span>
+<h1>&#x53CC;&#x5E97;&#x7ECF;&#x8425;&#x603B;&#x63A7;&#x540E;&#x53F0;</h1>
+<p>&#x96C6;&#x4E2D;&#x5C55;&#x793A;&#x7BA1;&#x7406;&#x5458;&#x4EFB;&#x52A1;&#x4E2D;&#x5FC3;&#x3001;&#x53CC;&#x5E97;&#x7ECF;&#x8425;&#x603B;&#x89C8;&#x3001;&#x6BCF;&#x65E5;&#x8FD0;&#x8425;&#x3001;&#x6559;&#x7EC3;&#x6392;&#x884C;&#x548C;&#x7ECF;&#x8425;&#x9884;&#x8B66;&#x3002;</p>
+<div class="toolbar">
+<div class="chip">&#x5F53;&#x524D;&#x65E5;&#x671F;<span id="adminCurrentDate">加载中...</span></div>
+<div class="chip date-chip">
+  <div class="date-chip-label">查看日期</div>
+  <div class="date-parts">
+    <select id="pickYear" class="date-part"></select>
+    <span class="date-sep">年</span>
+    <select id="pickMonth" class="date-part"></select>
+    <span class="date-sep">月</span>
+    <select id="pickDay" class="date-part"></select>
+    <span class="date-sep">日</span>
+    <button class="date-query-btn" id="adminDateQueryBtn" type="button">查询</button>
+  </div>
+  <span class="date-chip-hint" id="dateChipHint">加载中...</span>
+</div>
+<div class="chip">&#x5F53;&#x524D;&#x89C6;&#x89D2;<span>&#x53CC;&#x5E97;&#x6C47;&#x603B;</span></div>
+<div class="chip">&#x6570;&#x636E;&#x72B6;&#x6001;<span>实时数据</span></div>
+<div class="chip">&#x66F4;&#x65B0;&#x65F6;&#x95F4;<span id="adminUpdatedAt">加载中...</span></div>
+</div>
+</div>
+<div class="sidepanel">
+<div class="row"><small>&#x4ECA;&#x65E5;&#x6700;&#x4F73;&#x95E8;&#x5E97;</small><strong>–</strong></div>
+<div class="row"><small>&#x4ECA;&#x65E5;&#x6700;&#x4F73;&#x6559;&#x7EC3;</small><strong>–</strong></div>
+<div class="row"><small>&#x672C;&#x6708;&#x5B8C;&#x6210;&#x5EA6;</small><strong>–</strong></div>
+<div class="row"><small>&#x7BA1;&#x7406;&#x63D0;&#x9192;</small><strong>–</strong></div>
+</div>
+</section>
+<section id="overview" class="card">
+<div class="task-head">
+  <div>
+    <h2>&#x7BA1;&#x7406;&#x5458;&#x4EFB;&#x52A1;&#x4E2D;&#x5FC3;</h2>
+    <p>任务入口和经营看板分区展示，避免重复操作。</p>
+  </div>
+  <div class="task-status">今日可用</div>
+</div>
+<div class="task-center">
+  <div class="task-intro">
+    <div>
+      <h3>今日处理入口</h3>
+      <p>先上传截图，再查看任务队列。</p>
+      <div class="task-tip">月目标、成交、体验课和课程截图会进入后续数据汇总。</div>
+    </div>
+    <div class="task-primary">
+      <a class="btn" href="http://lattehncs.xyz:5000/upload" target="_blank" rel="noreferrer">上传截图</a>
+      <a class="ghost" href="http://lattehncs.xyz:5000/tasks" target="_blank" rel="noreferrer">任务队列</a>
+    </div>
+  </div>
+  <div class="task-groups">
+    <div class="task-group">
+      <strong>数据看板</strong>
+      <div class="task-links">
+        <a href="/staff-admin.html"><div>管理员首页<span>回到总览和核心指标</span></div></a>
+        <a href="/staff-daily-all.html"><div>每日所有数据<span>查看日周月季年报</span></div></a>
+        <a href="/staff-resources.html"><div>每日新增资源<span>资源日报和明细</span></div></a>
+        <a href="/workflow-monitor.html"><div>工作流监控<span>查看实时进度和执行日志</span></div></a>
+        <a href="/staff-resources.html#monthly"><div>本月新增汇总<span>本月资源累计视图</span></div></a>
+      </div>
+    </div>
+    <div class="task-group">
+      <strong>系统工具</strong>
+      <div class="task-links">
+        <a href="#detail"><div>查看数据明细<span>跳到后台总明细表</span></div></a>
+        <a href="/staff-home.html"><div>返回员工首页<span>回到员工内部入口</span></div></a>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+<section class="card">
+<h2>&#x6838;&#x5FC3;&#x603B;&#x89C8;</h2>
+<p>&#x4ECA;&#x65E5;&#x4E0E;&#x672C;&#x6708;&#x5173;&#x952E;&#x6307;&#x6807;&#x5FEB;&#x901F;&#x67E5;&#x770B;&#x3002;</p>
+<div id="overviewGrid" class="grid4" style="margin-top:16px"></div>
+</section>
+<section class="card">
+<h2>&#x53CC;&#x5E97;&#x603B;&#x89C8;</h2>
+<p>&#x5DE6;&#x53F3;&#x5BF9;&#x6BD4;&#x4E24;&#x5BB6;&#x95E8;&#x5E97;&#xFF0C;&#x770B;&#x4ECA;&#x65E5;&#x72B6;&#x6001;&#x548C;&#x672C;&#x6708;&#x8FDB;&#x5EA6;&#x3002;</p>
+<div id="storeCards" class="grid2" style="margin-top:16px"></div>
+</section>
+<section id="daily" class="card grid2">
+<div class="tablebox"><h3>&#x6BCF;&#x65E5;&#x603B;&#x89C8;</h3><div id="dailySummary" class="grid4" style="margin-top:14px"></div></div>
+<div class="tablebox"><h3>&#x53CC;&#x5E97;&#x62C6;&#x5206;</h3><table><thead><tr><th>&#x6307;&#x6807;</th><th class="num">&#x79C1;&#x6559;&#x5065;&#x8EAB;</th><th class="num">&#x8FD0;&#x52A8;&#x827A;&#x672F;&#x7A7A;&#x95F4;</th><th class="num">&#x5408;&#x8BA1;</th></tr></thead><tbody id="dailySplitTable"></tbody></table></div>
+</section>
+<section class="card">
+<h2>&#x6BCF;&#x5468;&#x6C47;&#x603B;</h2>
+<p>&#x6309;&#x81EA;&#x7136;&#x5468;&#x805A;&#x5408;&#x53CC;&#x5E97;&#x65B0;&#x589E;&#x3001;&#x5230;&#x5E97;&#x3001;&#x6210;&#x4EA4;&#x3001;&#x4E1A;&#x7EE9;&#x548C;&#x8BFE;&#x65F6;&#xFF0C;&#x5468;&#x671F;&#x56FA;&#x5B9A;&#x4E3A;&#x6BCF;&#x5468;&#x4E00;&#x5230;&#x6BCF;&#x5468;&#x65E5;&#x3002;</p>
+<div class="actions"><div class="chip">&#x7EDF;&#x8BA1;&#x5468;&#x671F;<span id="weeklyRange">2026-04-06 ~ 2026-04-12</span></div></div>
+<div id="weeklySummary" class="grid4" style="margin-top:16px"></div>
+<div class="tablebox" style="margin-top:16px"><table><thead><tr><th>&#x95E8;&#x5E97;</th><th class="num">&#x672C;&#x5468;&#x65B0;&#x589E;</th><th class="num">&#x672C;&#x5468;&#x5230;&#x5E97;</th><th class="num">&#x672C;&#x5468;&#x6210;&#x4EA4;</th><th class="num">&#x672C;&#x5468;&#x4E1A;&#x7EE9;</th><th class="num">&#x672C;&#x5468;&#x8BFE;&#x65F6;</th></tr></thead><tbody id="weeklySplitTable"></tbody></table></div>
+</section>
+<section id="coach" class="card grid2">
+<div class="tablebox"><h3>&#x6559;&#x7EC3;&#x4E1A;&#x7EE9;&#x6392;&#x884C;</h3><table><thead><tr><th>&#x6392;&#x540D;</th><th>&#x6559;&#x7EC3;</th><th>&#x95E8;&#x5E97;</th><th class="num">&#x4E1A;&#x7EE9;</th></tr></thead><tbody id="revenueRankTable"></tbody></table></div>
+<div class="tablebox"><h3>&#x6559;&#x7EC3;&#x8BFE;&#x65F6;&#x6392;&#x884C;</h3><table><thead><tr><th>&#x6559;&#x7EC3;</th><th>&#x95E8;&#x5E97;</th><th class="num">&#x8BFE;&#x65F6;</th><th class="num">&#x4E0A;&#x8BFE;&#x4EBA;&#x6570;</th></tr></thead><tbody id="sessionRankTable"></tbody></table></div>
+</section>
+<section class="card">
+<div class="tablebox">
+<h3>&#x6559;&#x7EC3;&#x4F53;&#x9A8C;&#x8BFE;&#x6210;&#x4EA4;&#x7387;</h3>
+<table><thead><tr><th>&#x6559;&#x7EC3;</th><th>&#x95E8;&#x5E97;</th><th class="num">&#x4F53;&#x9A8C;&#x8BFE;&#x4EBA;&#x6570;</th><th class="num">&#x6210;&#x4EA4;&#x4EBA;&#x6570;</th><th class="num">&#x6210;&#x4EA4;&#x7387;</th><th class="num">&#x8DE8;&#x65E5;&#x6210;&#x4EA4;</th><th>&#x5907;&#x6CE8;</th></tr></thead><tbody id="trialConversionTable"></tbody></table>
+</div>
+</section>
+<section class="card">
+<div class="tablebox">
+<h3>&#x6559;&#x7EC3;&#x6708;&#x4E1A;&#x7EE9;&#x76EE;&#x6807;&#x660E;&#x7EC6;</h3>
+<p style="margin:0 0 14px;color:var(--muted)">&#x4F18;&#x5148;&#x8BFB;&#x53D6;&#x7FA4;&#x5185;&#x6BCF;&#x65E5;&#x5DE5;&#x4F5C;&#x6570;&#x636E;&#x622A;&#x56FE;&#x91CC;&#x7684;&#x6708;&#x76EE;&#x6807;&#xFF0C;&#x95E8;&#x5E97;&#x76EE;&#x6807;&#x4E3A;&#x6559;&#x7EC3;&#x76EE;&#x6807;&#x6C47;&#x603B;&#x3002;</p>
+<table><thead><tr><th>&#x6559;&#x7EC3;</th><th>&#x95E8;&#x5E97;</th><th class="num">&#x6708;&#x76EE;&#x6807;</th><th>&#x6293;&#x53D6;&#x65E5;&#x671F;</th><th>&#x6765;&#x6E90;</th></tr></thead><tbody id="monthlyTargetTable"></tbody></table>
+</div>
+</section>
+<section id="monthly" class="card">
+<h2>月度经营总览</h2>
+<p>本月各门店业绩与课时目标完成进度，以及体验课→成交转化漏斗。</p>
+<div id="monthlyStoreCards" class="grid2" style="margin-top:16px"></div>
+<div class="tablebox" style="margin-top:16px">
+<h3>月度目标进度</h3>
+<table><thead><tr><th>门店</th><th class="num">月度业绩目标</th><th class="num">已完成业绩</th><th class="num">完成率</th><th class="num">月度课时目标</th><th class="num">已完成课时</th><th class="num">课时完成率</th></tr></thead><tbody id="monthlyProgressTable"></tbody></table>
+</div>
+<div class="tablebox" style="margin-top:16px">
+<h3>体验课转化漏斗</h3>
+<p style="margin:0 0 14px;color:var(--muted);font-size:13px">资源→到店→体验→成交全链路追踪</p>
+<div id="funnelBox" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px"></div>
+<table><thead><tr><th>教练</th><th>门店</th><th class="num">体验人数</th><th class="num">成交人数</th><th class="num">成交率</th><th class="num">跨日成交</th><th>来源日期</th><th>成交日期</th><th>备注</th></tr></thead><tbody id="monthlyTrialTable"></tbody></table>
+</div>
+</section>
+<section id="compare" class="card grid2">
+<div class="tablebox"><h3>&#x95E8;&#x5E97;&#x5BF9;&#x6BD4;</h3><table><thead><tr><th>&#x6307;&#x6807;</th><th class="num">&#x79C1;&#x6559;&#x5065;&#x8EAB;</th><th class="num">&#x8FD0;&#x52A8;&#x827A;&#x672F;&#x7A7A;&#x95F4;</th></tr></thead><tbody id="storeCompareTable"></tbody></table></div>
+<div class="tablebox"><h3>&#x7ECF;&#x8425;&#x9884;&#x8B66;</h3><div id="alertBox" class="diag"></div></div>
+</section>
+<section id="detail" class="card">
+<h2>&#x6570;&#x636E;&#x660E;&#x7EC6;</h2>
+<p>&#x9884;&#x7559;&#x7ED9; Excel&#x3001;JSON &#x6216; API &#x8F93;&#x51FA;&#x7684;&#x6570;&#x636E;&#x603B;&#x8868;&#x3002;</p>
+<div class="tablebox" style="margin-top:16px"><table><thead><tr><th>&#x65E5;&#x671F;</th><th>&#x95E8;&#x5E97;</th><th>&#x6559;&#x7EC3;</th><th class="num">&#x65B0;&#x589E;&#x8D44;&#x6E90;</th><th class="num">&#x4E1A;&#x7EE9;</th><th class="num">&#x603B;&#x8BFE;&#x65F6;</th><th class="num">&#x6210;&#x4EA4;&#x4EBA;&#x6570;</th><th class="num">&#x7EED;&#x8D39;&#x4EBA;&#x6570;</th><th class="num">&#x8F6C;&#x4ECB;&#x7ECD;&#x4EBA;&#x6570;</th><th>&#x5907;&#x6CE8;</th></tr></thead><tbody id="detailTable"></tbody></table></div>
+</section>
+</main>
+</div>
+<script>
+const defaultData = {
+  overview: [
+    ["今日新增资源", "0", "等待数据同步", false],
+    ["今日总业绩", "RMB 0", "等待数据同步", false],
+    ["今日总课时", "0", "等待数据同步", false],
+    ["今日成交人数", "0", "等待数据同步", false],
+    ["本月新增资源", "0", "等待数据同步", false],
+    ["本月总业绩", "RMB 0", "等待数据同步", false],
+    ["本月总课时", "0", "等待数据同步", false],
+    ["本月目标完成度", "0%", "等待数据同步", false]
+  ],
+  stores: [
+    ["LATTE拿铁私教健身", "a", "0", "RMB 0", "0", "RMB 0", "0", "0%"],
+    ["LATTE 运动艺术空间", "b", "0", "RMB 0", "0", "RMB 0", "0", "0%"]
+  ],
+  daily: [
+    ["今日新增资源", "0", "0", "0"],
+    ["今日总业绩", "RMB 0", "RMB 0", "RMB 0"],
+    ["今日总课时", "0", "0", "0"],
+    ["今日成交人数", "0", "0", "0"],
+    ["今日客单价", "RMB 0", "RMB 0", "RMB 0"]
+  ],
+  weeklySummary: [
+    ["本周新增资源", "0", "周一到周日", ""],
+    ["本周到店人数", "0", "体验课/开卡识别", ""],
+    ["本周成交人数", "0", "图片识别录入", ""],
+    ["本周总业绩", "RMB 0", "自然周累计", ""],
+    ["本周总课时", "0", "课时明细累计", ""]
+  ],
+  weeklySplit: [
+    ["LATTE拿铁私教健身", "0", "0", "0", "RMB 0", "0"],
+    ["LATTE 运动艺术空间", "0", "0", "0", "RMB 0", "0"]
+  ],
+  weekRange: "周一到周日",
+  revenue: [],
+  sessions: [],
+  trialConversion: [],
+  monthlyTargets: [],
+  compare: [
+    ["今日新增资源", "0", "0"],
+    ["今日总业绩", "RMB 0", "RMB 0"],
+    ["今日总课时", "0", "0"],
+    ["本月完成度", "0%", "0%"]
+  ],
+  alerts: ["等待业务数据同步。"],
+  details: []
+};
+
+function safeRows(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+function mergeDetailRows(baseRows, overrideRows, selectedDate = null) {
+  const detailMap = new Map();
+  safeRows(baseRows).forEach(row => {
+    if (selectedDate && row[0] !== selectedDate) return;
+    detailMap.set(`${row[0]}|${row[1]}|${row[2]}`, row.slice());
+  });
+  safeRows(overrideRows).forEach(row => {
+    const key = `${row[0]}|${row[1]}|${row[2]}`;
+    const merged = detailMap.get(key) || [row[0], row[1], row[2], "0", "RMB 0", "0", "0", "0", "0", "-"];
+    for (let index = 3; index <= 8; index += 1) {
+      if (row[index] !== undefined && row[index] !== "" && row[index] !== "0" && row[index] !== "RMB 0") {
+        merged[index] = row[index];
+      }
+    }
+    merged[9] = row[9] || merged[9] || "-";
+    detailMap.set(key, merged);
+  });
+  return Array.from(detailMap.values());
+}
+
+function renderDashboard(data) {
+  document.getElementById("overviewGrid").innerHTML = safeRows(data.overview).map(item => `<div class="metric"><div class="label">${item[0] || ""}</div><div class="value">${item[1] || ""}</div><div class="delta ${item[3] ? "down" : ""}">${item[2] || ""}</div></div>`).join("");
+  document.getElementById("storeCards").innerHTML = safeRows(data.stores).map(item => `<div class="store ${item[1] || "a"}"><div class="storehead"><h3>${item[0] || ""}</h3><span class="pill">完成度 ${item[7] || "0%"}</span></div><div class="storegrid"><div class="storeitem"><span>今日新增资源</span><strong>${item[2] || "0"}</strong></div><div class="storeitem"><span>今日总业绩</span><strong>${item[3] || "RMB 0"}</strong></div><div class="storeitem"><span>今日总课时</span><strong>${item[4] || "0"}</strong></div><div class="storeitem"><span>本月累计业绩</span><strong>${item[5] || "RMB 0"}</strong></div><div class="storeitem"><span>本月累计课时</span><strong>${item[6] || "0"}</strong></div><div class="storeitem"><span>月目标完成度</span><strong>${item[7] || "0%"}</strong></div></div></div>`).join("");
+  document.getElementById("dailySummary").innerHTML = safeRows(data.overview).slice(0, 4).map(item => `<div class="metric"><div class="label">${item[0] || ""}</div><div class="value">${item[1] || ""}</div><div class="delta">${item[2] || ""}</div></div>`).join("");
+  document.getElementById("weeklySummary").innerHTML = safeRows(data.weeklySummary).map(item => `<div class="metric"><div class="label">${item[0] || ""}</div><div class="value">${item[1] || ""}</div><div class="delta">${item[2] || ""}</div></div>`).join("");
+  document.getElementById("weeklySplitTable").innerHTML = safeRows(data.weeklySplit).map(row => `<tr><td>${row[0] || ""}</td><td class="num">${row[1] || "0"}</td><td class="num">${row[2] || "0"}</td><td class="num">${row[3] || "0"}</td><td class="num">${row[4] || "RMB 0"}</td><td class="num">${row[5] || "0"}</td></tr>`).join("");
+  const weeklyRange = document.getElementById("weeklyRange");
+  if (weeklyRange) weeklyRange.textContent = data.weekRange || weeklyRange.textContent;
+  document.getElementById("dailySplitTable").innerHTML = safeRows(data.daily).map(row => `<tr><td>${row[0] || ""}</td><td class="num">${row[1] || "0"}</td><td class="num">${row[2] || "0"}</td><td class="num">${row[3] || "0"}</td></tr>`).join("");
+  document.getElementById("revenueRankTable").innerHTML = safeRows(data.revenue).map((row, index) => `<tr><td>${index + 1}</td><td>${row[0] || ""}</td><td>${row[1] || ""}</td><td class="num">RMB ${Number(row[2] || 0).toLocaleString()}</td></tr>`).join("");
+  document.getElementById("sessionRankTable").innerHTML = safeRows(data.sessions).map(row => `<tr><td>${row[0] || ""}</td><td>${row[1] || ""}</td><td class="num">${row[2] || "0"}</td><td class="num">${row[3] || "0"}</td></tr>`).join("");
+  document.getElementById("trialConversionTable").innerHTML = safeRows(data.trialConversion).map(row => `<tr><td>${row[0] || ""}</td><td>${row[1] || ""}</td><td class="num">${row[2] || "0"}</td><td class="num">${row[3] || "0"}</td><td class="num">${row[4] || "0%"}</td><td class="num">${row[5] || "0"}</td><td>${row[6] || "-"}</td></tr>`).join("");
+  document.getElementById("monthlyTargetTable").innerHTML = safeRows(data.monthlyTargets).map(row => `<tr><td>${row[0] || ""}</td><td>${row[1] || ""}</td><td class="num">RMB ${Number(row[2] || 0).toLocaleString()}</td><td>${row[3] || "-"}</td><td>${row[4] || "-"}</td></tr>`).join("");
+  document.getElementById("storeCompareTable").innerHTML = safeRows(data.compare).map(row => `<tr><td>${row[0] || ""}</td><td class="num">${row[1] || "0"}</td><td class="num">${row[2] || "0"}</td></tr>`).join("");
+  document.getElementById("alertBox").innerHTML = safeRows(data.alerts).map(text => `<div>${text}</div>`).join("");
+  document.getElementById("detailTable").innerHTML = safeRows(data.details).map(row => `<tr><td>${row[0] || ""}</td><td>${row[1] || ""}</td><td>${row[2] || ""}</td><td class="num">${row[3] || "0"}</td><td class="num">${row[4] || "RMB 0"}</td><td class="num">${row[5] || "0"}</td><td class="num">${row[6] || "0"}</td><td class="num">${row[7] || "0"}</td><td class="num">${row[8] || "0"}</td><td>${row[9] || "-"}</td></tr>`).join("");
+}
+
+let mergedDashboardData = JSON.parse(JSON.stringify(defaultData));
+let dailyHistoryPayload = { available_dates: [], by_date: {} };
+
+function applyHistorySnapshot(data, snapshot, selectedDate) {
+  if (!snapshot) {
+    return data;
+  }
+  const next = JSON.parse(JSON.stringify(data));
+  if (Array.isArray(snapshot.overview) && snapshot.overview.length) next.overview = snapshot.overview;
+  if (Array.isArray(snapshot.daily) && snapshot.daily.length) next.daily = snapshot.daily;
+  if (Array.isArray(snapshot.compare) && snapshot.compare.length) next.compare = snapshot.compare;
+  if (Array.isArray(snapshot.stores) && snapshot.stores.length) next.stores = snapshot.stores;
+  if (Array.isArray(snapshot.details)) next.details = mergeDetailRows(data.details, snapshot.details, selectedDate);
+
+  const sideRows = document.querySelectorAll(".sidepanel .row strong");
+  if (sideRows.length >= 1 && snapshot.leading_store) sideRows[0].textContent = snapshot.leading_store;
+  if (sideRows.length >= 2 && snapshot.best_coach) sideRows[1].textContent = snapshot.best_coach;
+  if (sideRows.length >= 4 && snapshot.alert) sideRows[3].textContent = snapshot.alert;
+  return next;
+}
+
+function renderSelectedDate(selectedDate, hasData = true) {
+  const snapshot = selectedDate ? dailyHistoryPayload.by_date?.[selectedDate] : null;
+  const data = applyHistorySnapshot(mergedDashboardData, snapshot, selectedDate);
+  renderDashboard(data);
+
+  const currentDateNode = document.getElementById("adminCurrentDate");
+  const hintNode = document.getElementById("dateChipHint");
+  if (currentDateNode && selectedDate) currentDateNode.textContent = selectedDate;
+  if (hintNode) {
+    hintNode.textContent = hasData ? `历史日切换：${selectedDate || "默认最新"}` : `所选日期暂无数据：${selectedDate}`;
+  }
+}
+
+function daysInMonth(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+function setupHistorySelector(history) {
+  dailyHistoryPayload = history || { available_dates: [], by_date: {} };
+  const hint = document.getElementById("dateChipHint");
+  const selY = document.getElementById("pickYear");
+  const selM = document.getElementById("pickMonth");
+  const selD = document.getElementById("pickDay");
+  if (!selY || !selM || !selD) return;
+
+  const sortedDates = (Array.isArray(dailyHistoryPayload.available_dates) ? dailyHistoryPayload.available_dates : [])
+    .slice()
+    .sort((a, b) => b.localeCompare(a));
+  const availDates = new Set(sortedDates);
+  const now = new Date();
+
+  // 初始值：取最新可用日期，否则用今天
+  const latestDate = sortedDates[0] || now.toISOString().slice(0, 10);
+  const [initY, initM, initD] = latestDate.split("-").map(Number);
+
+  // 年份范围：2025 ~ 今年
+  const curYear = now.getFullYear();
+  selY.innerHTML = "";
+  for (let y = curYear; y >= 2025; y--) {
+    selY.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+  selY.value = initY;
+
+  // 月份 1~12
+  selM.innerHTML = "";
+  for (let m = 1; m <= 12; m++) {
+    selM.innerHTML += `<option value="${String(m).padStart(2,'0')}">${m}</option>`;
+  }
+  selM.value = String(initM).padStart(2, "0");
+
+  // 日期（根据年/月动态生成）
+  function refreshDays(keepDay) {
+    const y = Number(selY.value);
+    const m = Number(selM.value);
+    const maxDay = daysInMonth(y, m);
+    selD.innerHTML = "";
+    for (let d = 1; d <= maxDay; d++) {
+      selD.innerHTML += `<option value="${String(d).padStart(2,'0')}">${d}</option>`;
+    }
+    const target = Math.min(keepDay || initD, maxDay);
+    selD.value = String(target).padStart(2, "0");
+  }
+  refreshDays(initD);
+
+  function currentDateKey() {
+    return `${selY.value}-${selM.value}-${selD.value}`;
+  }
+
+  function onDateChange() {
+    const key = currentDateKey();
+    const hasData = availDates.has(key);
+    if (hint) {
+      hint.textContent = hasData
+        ? `✓ 有数据 · 共 ${availDates.size} 天有记录`
+        : `该日期暂无数据记录`;
+      hint.style.color = hasData ? "var(--ok)" : "var(--danger)";
+    }
+    renderSelectedDate(key, hasData);
+  }
+
+  function updatePendingHint() {
+    const key = currentDateKey();
+    const hasData = availDates.has(key);
+    if (!hint) return;
+    hint.textContent = hasData
+      ? `已选择 ${key}，点击查询`
+      : `已选择 ${key}，暂无数据`;
+    hint.style.color = hasData ? "var(--muted)" : "var(--danger)";
+  }
+
+  selY.onchange = () => { refreshDays(); updatePendingHint(); };
+  selM.onchange = () => { refreshDays(Number(selD.value)); updatePendingHint(); };
+  selD.onchange = updatePendingHint;
+  const queryBtn = document.getElementById("adminDateQueryBtn");
+  if (queryBtn) queryBtn.onclick = onDateChange;
+
+  onDateChange();
+}
+
+function applyCourseHours(data, courseHours) {
+  if (!courseHours) {
+    return data;
+  }
+  const next = JSON.parse(JSON.stringify(data));
+  const privateStore = "LATTE拿铁私教健身";
+  const artStore = "LATTE 运动艺术空间";
+  const privateData = courseHours.stores?.[privateStore] || { today_hours: next.stores[0][4], month_hours: next.stores[0][6] };
+  const artData = courseHours.stores?.[artStore] || { today_hours: next.stores[1][4], month_hours: next.stores[1][6] };
+
+  next.overview[2][1] = String(courseHours.today_total_hours ?? next.overview[2][1]);
+  next.overview[2][2] = "实时课时报表";
+  next.overview[6][1] = String(courseHours.month_total_hours ?? next.overview[6][1]);
+  next.overview[6][2] = "本月课时报表";
+
+  next.stores[0][4] = String(privateData.today_hours);
+  next.stores[0][6] = String(privateData.month_hours);
+  next.stores[1][4] = String(artData.today_hours);
+  next.stores[1][6] = String(artData.month_hours);
+
+  next.daily[2] = ["今日总课时", String(privateData.today_hours), String(artData.today_hours), String(courseHours.today_total_hours ?? (privateData.today_hours + artData.today_hours))];
+  next.compare[2] = ["今日总课时", String(privateData.today_hours), String(artData.today_hours)];
+  next.sessions = courseHours.session_rank || next.sessions;
+  if (Array.isArray(courseHours.coach_daily_breakdown) && courseHours.coach_daily_breakdown.length) {
+    const courseDetails = courseHours.coach_daily_breakdown.map(row => [
+      row[0], row[1], row[2], "0", "RMB 0", String(row[3] || 0), "0", "0", "0", "课时数据",
+    ]);
+    next.details = mergeDetailRows(next.details, courseDetails);
+  }
+
+  const sideRows = document.querySelectorAll(".sidepanel .row strong");
+  if (sideRows.length >= 2 && courseHours.today_best_coach) {
+    sideRows[1].textContent = courseHours.today_best_coach;
+  }
+  const currentDateNode = document.getElementById("adminCurrentDate");
+  const updatedAtNode = document.getElementById("adminUpdatedAt");
+  if (currentDateNode && courseHours.display_date) {
+    currentDateNode.textContent = courseHours.display_date;
+  }
+  if (updatedAtNode && courseHours.updated_at) {
+    updatedAtNode.textContent = courseHours.updated_at;
+  }
+  return next;
+}
+
+function applyResources(data, resources) {
+  if (!resources) {
+    return data;
+  }
+  const next = JSON.parse(JSON.stringify(data));
+  const privateStore = "LATTE拿铁私教健身";
+  const artStore = "LATTE 运动艺术空间";
+  const storeData = resources.admin?.stores || {};
+  const privateToday = storeData[privateStore]?.today ?? next.stores[0][2];
+  const artToday = storeData[artStore]?.today ?? next.stores[1][2];
+  const totalToday = resources.admin?.today_total ?? (Number(privateToday) + Number(artToday));
+  const totalMonth = resources.admin?.month_total ?? next.overview[4][1];
+
+  next.overview[0][1] = String(totalToday);
+  next.overview[0][2] = "问卷星今日新增";
+  next.overview[4][1] = String(totalMonth);
+  next.overview[4][2] = "问卷星本月累计";
+
+  next.stores[0][2] = String(privateToday);
+  next.stores[1][2] = String(artToday);
+  next.daily[0] = ["今日新增资源", String(privateToday), String(artToday), String(totalToday)];
+  next.compare[0] = ["今日新增资源", String(privateToday), String(artToday)];
+  next.alerts[0] = resources.hero?.alert || next.alerts[0];
+
+  const sideRows = document.querySelectorAll(".sidepanel .row strong");
+  if (sideRows.length >= 1 && resources.hero?.leading_store) {
+    sideRows[0].textContent = resources.hero.leading_store;
+  }
+  if (sideRows.length >= 4 && resources.hero?.alert) {
+    sideRows[3].textContent = resources.hero.alert;
+  }
+
+  const currentDateNode = document.getElementById("adminCurrentDate");
+  if (currentDateNode && resources.today_date) {
+    currentDateNode.textContent = resources.today_date;
+  }
+
+  return next;
+}
+
+function applyRevenue(data, revenue) {
+  if (!revenue) {
+    return data;
+  }
+  const next = JSON.parse(JSON.stringify(data));
+  const privateStore = "LATTE拿铁私教健身";
+  const artStore = "LATTE 运动艺术空间";
+  const storeData = revenue.stores || {};
+  const privateRevenue = storeData[privateStore] || {};
+  const artRevenue = storeData[artStore] || {};
+
+  next.overview[1][1] = `RMB ${Number(revenue.today_total_revenue || 0).toLocaleString()}`;
+  next.overview[1][2] = "图片识别当日业绩";
+  next.overview[3][1] = String(revenue.today_deals ?? next.overview[3][1]);
+  next.overview[3][2] = `续费 ${revenue.today_renewals || 0} / 转介绍 ${revenue.today_referrals || 0}`;
+  next.overview[4][1] = String(next.overview[4][1]);
+  next.overview[5][1] = `RMB ${Number(revenue.month_total_revenue || 0).toLocaleString()}`;
+  next.overview[5][2] = "图片识别本月业绩";
+
+  next.stores[0][3] = `RMB ${Number(privateRevenue.today_revenue || 0).toLocaleString()}`;
+  next.stores[0][5] = `RMB ${Number(privateRevenue.month_revenue || 0).toLocaleString()}`;
+  next.stores[1][3] = `RMB ${Number(artRevenue.today_revenue || 0).toLocaleString()}`;
+  next.stores[1][5] = `RMB ${Number(artRevenue.month_revenue || 0).toLocaleString()}`;
+
+  if (privateRevenue.month_completion_rate) next.stores[0][7] = privateRevenue.month_completion_rate;
+  if (artRevenue.month_completion_rate) next.stores[1][7] = artRevenue.month_completion_rate;
+
+  // 本月合并完成率 → overview[7] + 侧边栏
+  const combinedRate = revenue.combined_completion_rate || null;
+  if (combinedRate) {
+    next.overview[7] = ["本月目标完成度", combinedRate, "业绩+课时综合", true];
+    const sideRows = document.querySelectorAll(".sidepanel .row strong");
+    if (sideRows.length >= 3) sideRows[2].textContent = combinedRate;
+  }
+
+  next.daily[1] = ["今日总业绩", `RMB ${Number(privateRevenue.today_revenue || 0).toLocaleString()}`, `RMB ${Number(artRevenue.today_revenue || 0).toLocaleString()}`, `RMB ${Number(revenue.today_total_revenue || 0).toLocaleString()}`];
+  next.daily[3] = ["今日成交人数", String(privateRevenue.today_deals || 0), String(artRevenue.today_deals || 0), String(revenue.today_deals || 0)];
+  next.compare[1] = ["今日总业绩", `RMB ${Number(privateRevenue.today_revenue || 0).toLocaleString()}`, `RMB ${Number(artRevenue.today_revenue || 0).toLocaleString()}`];
+  next.compare[3] = ["本月完成度", privateRevenue.month_completion_rate || next.compare[3][1], artRevenue.month_completion_rate || next.compare[3][2]];
+  next.revenue = revenue.revenue_rank || next.revenue;
+  next.trialConversion = revenue.trial_conversion || next.trialConversion;
+  next.monthlyTargets = revenue.monthly_target_summary?.coach_rows || next.monthlyTargets;
+  next.weeklySummary = revenue.weekly_summary?.summary || next.weeklySummary;
+  next.weeklySplit = revenue.weekly_summary?.split || next.weeklySplit;
+  next.weekRange = revenue.weekly_summary?.week_range || next.weekRange;
+
+  const revenueDates = Array.isArray(revenue.today_records) ? revenue.today_records.map(row => row.date).filter(Boolean) : [];
+  const currentDateNode = document.getElementById("adminCurrentDate");
+  const updatedAtNode = document.getElementById("adminUpdatedAt");
+  if (currentDateNode && revenueDates.length) {
+    currentDateNode.textContent = revenueDates.sort().slice(-1)[0];
+  }
+  if (updatedAtNode && revenue.updated_at) {
+    updatedAtNode.textContent = revenue.updated_at;
+  }
+
+  if (Array.isArray(revenue.details) && revenue.details.length) {
+    next.details = mergeDetailRows(next.details, revenue.details);
+  } else if (Array.isArray(revenue.coach_daily_breakdown) && revenue.coach_daily_breakdown.length) {
+    const revenueDetails = revenue.coach_daily_breakdown.map(row => [
+      row[0], row[1], row[2], "0", row[3], "0", String(row[4]), String(row[5]), String(row[6]), "图片识别业绩明细",
+    ]);
+    next.details = mergeDetailRows(next.details, revenueDetails);
+  }
+
+  return next;
+}
+
+Promise.all([
+  fetch("/data/staff-admin-course-hours.json").then(response => response.ok ? response.json() : null).catch(() => null),
+  fetch("/data/staff-resources.json").then(response => response.ok ? response.json() : null).catch(() => null),
+  fetch("/data/staff-revenue.json").then(response => response.ok ? response.json() : null).catch(() => null),
+]).then(([courseHours, resources, revenue]) => {
+  window._cachedResources = resources;
+  mergedDashboardData = applyRevenue(applyResources(applyCourseHours(defaultData, courseHours), resources), revenue);
+  setupHistorySelector(revenue?.daily_history || null);
+  renderMonthlySection(revenue, courseHours);
+}).catch(() => {
+  mergedDashboardData = JSON.parse(JSON.stringify(defaultData));
+  setupHistorySelector(null);
+  renderMonthlySection(null, null);
+});
+
+// 月度经营板块渲染
+function renderMonthlySection(revenue, courseHours) {
+  const privateStore = "LATTE拿铁私教健身";
+  const artStore = "LATTE 运动艺术空间";
+  const revStores = revenue?.stores || {};
+  const hrsStores = courseHours?.stores || {};
+
+  // 门店进度卡片
+  const storeCardData = [
+    { name: privateStore, cls: "a", rev: revStores[privateStore] || {}, hrs: hrsStores[privateStore] || {} },
+    { name: artStore, cls: "b", rev: revStores[artStore] || {}, hrs: hrsStores[artStore] || {} },
+  ];
+  document.getElementById("monthlyStoreCards").innerHTML = storeCardData.map(s => {
+    const revRate = parseFloat(s.rev.month_completion_rate) || 0;
+    const hrsRate = parseFloat(s.hrs.month_completion_rate) || 0;
+    const revBar = Math.min(revRate, 100);
+    const hrsBar = Math.min(hrsRate, 100);
+    return `<div class="store ${s.cls}">
+      <div class="storehead"><h3>${s.name}</h3><span class="pill">综合完成度 ${revenue?.combined_completion_rate || "0%"}</span></div>
+      <div class="storegrid">
+        <div class="storeitem"><span>本月业绩</span><strong>RMB ${Number(s.rev.month_revenue || 0).toLocaleString()}</strong></div>
+        <div class="storeitem"><span>业绩目标</span><strong>RMB ${Number(s.rev.month_target_revenue || 0).toLocaleString()}</strong></div>
+        <div class="storeitem"><span>本月课时</span><strong>${s.hrs.month_hours || 0} 节</strong></div>
+        <div class="storeitem"><span>课时目标</span><strong>${s.hrs.month_target_hours || 0} 节</strong></div>
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:12px;opacity:.85;margin-bottom:6px">业绩进度 ${s.rev.month_completion_rate || "0%"}</div>
+        <div style="background:rgba(255,255,255,.2);border-radius:999px;height:8px">
+          <div style="background:#fff;border-radius:999px;height:8px;width:${revBar}%;transition:width .6s"></div>
+        </div>
+        <div style="font-size:12px;opacity:.85;margin:10px 0 6px">课时进度 ${s.hrs.month_completion_rate || "0%"}</div>
+        <div style="background:rgba(255,255,255,.2);border-radius:999px;height:8px">
+          <div style="background:rgba(255,255,255,.7);border-radius:999px;height:8px;width:${hrsBar}%;transition:width .6s"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  // 月度目标进度表
+  document.getElementById("monthlyProgressTable").innerHTML = storeCardData.map(s => {
+    const revRate = s.rev.month_completion_rate || "0%";
+    const hrsRate = s.hrs.month_completion_rate || "0%";
+    const rateNum = parseFloat(revRate);
+    const color = rateNum >= 80 ? "var(--ok)" : rateNum >= 40 ? "#c28b47" : "var(--danger)";
+    return `<tr>
+      <td><strong>${s.name}</strong></td>
+      <td class="num">RMB ${Number(s.rev.month_target_revenue || 0).toLocaleString()}</td>
+      <td class="num">RMB ${Number(s.rev.month_revenue || 0).toLocaleString()}</td>
+      <td class="num" style="color:${color};font-weight:700">${revRate}</td>
+      <td class="num">${s.hrs.month_target_hours || 0} 节</td>
+      <td class="num">${s.hrs.month_hours || 0} 节</td>
+      <td class="num" style="color:var(--ok)">${hrsRate}</td>
+    </tr>`;
+  }).join("");
+
+  // 漏斗
+  const resources = window._cachedResources || {};
+  const monthTotal = resources.monthlySummary?.[0]?.[1] || "–";
+  const arrivals = resources.monthlySummary?.[2]?.[1] || "–";
+  const deals = revenue?.month_deals || 0;
+  const trials = (revenue?.trial_conversion || []).reduce((sum, r) => sum + Number(r[2] || 0), 0);
+  const funnelSteps = [
+    { label: "本月资源", value: monthTotal, color: "#7d8fa3" },
+    { label: "到店人数", value: arrivals, color: "#b98367" },
+    { label: "体验人数", value: trials || "–", color: "#8f6757" },
+    { label: "成交人数", value: deals, color: "#4f8c67" },
+  ];
+  document.getElementById("funnelBox").innerHTML = funnelSteps.map((step, i) => `
+    <div style="text-align:center;padding:18px;border-radius:20px;background:${step.color}18;border:1px solid ${step.color}40;position:relative">
+      ${i < 3 ? `<div style="position:absolute;right:-8px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted);z-index:1">›</div>` : ""}
+      <div style="font-size:32px;font-weight:700;color:${step.color}">${step.value}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px">${step.label}</div>
+    </div>
+  `).join("");
+
+  // 体验课转化明细表
+  document.getElementById("monthlyTrialTable").innerHTML = safeRows(revenue?.trial_conversion).map(row =>
+    `<tr><td>${row[0] || ""}</td><td>${row[1] || ""}</td><td class="num">${row[2] || "0"}</td><td class="num">${row[3] || "0"}</td><td class="num"><strong>${row[4] || "0%"}</strong></td><td class="num">${row[5] || "0"}</td><td>${row[6] || "-"}</td><td>${row[7] || "-"}</td><td style="font-size:13px;color:var(--muted)">${row[8] || "-"}</td></tr>`
+  ).join("");
+}
+
+// hash 锚点平滑滚动 + 侧边栏高亮
+function handleHash() {
+  const hash = location.hash;
+  if (!hash) return;
+  const target = document.querySelector(hash);
+  if (target) {
+    setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
+  document.querySelectorAll(".menu a").forEach(a => {
+    a.classList.toggle("active", a.getAttribute("href") === hash);
+  });
+}
+window.addEventListener("hashchange", handleHash);
+window.addEventListener("load", handleHash);
+</script>
+</body>
+</html>

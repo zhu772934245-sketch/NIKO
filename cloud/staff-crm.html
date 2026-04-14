@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LATTE 资源跟进 CRM</title>
+<style>
+:root{--bg:#f6f1ee;--card:#fffaf7;--text:#2f2623;--muted:#7b6d66;--line:#ead9cf;--brand:#b98367;--brand2:#7d8fa3;--ok:#4f8c67;--warn:#c47c30;--danger:#c45151;--shadow:0 14px 34px rgba(93,64,51,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:radial-gradient(circle at top right,rgba(204,160,133,.18),transparent 25%),var(--bg);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{padding:24px 18px;border-right:1px solid var(--line);background:rgba(255,250,247,.9);position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font-size:28px;font-weight:700;margin:6px 0 22px}
+.brand small{display:block;margin-top:6px;font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu a{padding:12px 14px;border-radius:14px;color:var(--muted);font-size:14px}
+.menu a.active,.menu a:hover{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text)}
+.content{padding:24px;overflow:hidden}
+.card{background:rgba(255,250,247,.92);border:1px solid rgba(255,255,255,.8);border-radius:28px;box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;margin-bottom:10px}
+h2{font-size:20px;margin-bottom:14px}
+p{color:var(--muted);line-height:1.8}
+.eyebrow{display:inline-block;padding:6px 12px;border-radius:999px;background:#f1e4dc;color:#8d624f;letter-spacing:.18em;font-size:11px;text-transform:uppercase;margin-bottom:14px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{padding:20px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+.kpi .label{font-size:13px;color:var(--muted);margin-bottom:8px}
+.kpi .value{font-size:36px;font-weight:700}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:6px}
+.kpi.ok .value{color:var(--ok)}
+.kpi.warn .value{color:var(--warn)}
+.kpi.danger .value{color:var(--danger)}
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.filter-bar select,.filter-bar input{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);font:inherit;font-size:13px;outline:none}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--brand)}
+.filter-bar input{min-width:180px}
+.count-label{font-size:13px;color:var(--muted);margin-bottom:10px}
+.tablebox{border-radius:18px;background:#fff;border:1px solid var(--line);overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--muted);font-weight:500;background:rgba(246,241,238,.6)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(185,131,103,.04)}
+.tag{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500}
+.tag.ok{background:#e6f4ec;color:var(--ok)}
+.tag.gray{background:#f0ebe7;color:var(--muted)}
+.tag.danger{background:#faeaea;color:var(--danger)}
+.tag.warn{background:#fdf0e3;color:var(--warn)}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">LATTE<small>OPERATIONS CONTROL</small></div>
+  <nav class="menu">
+    <a href="/staff-admin.html">总览首页</a>
+    <a href="/staff-daily-all.html">数据中心</a>
+    <a href="/staff-resources.html">新增资源</a>
+    <a class="active" href="/staff-crm.html">资源跟进 CRM</a>
+    <a href="/staff-coach-targets.html">教练目标</a>
+  </nav>
+</aside>
+<main class="content">
+  <div class="card" style="padding-bottom:18px">
+    <span class="eyebrow">RESOURCE CRM</span>
+    <h1>资源跟进 CRM</h1>
+    <p>追踪本月所有资源的到店与成交状态，快速定位待跟进客户。</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="label">本月资源总数</div><div class="value" id="kpi-total">–</div><div class="sub">来自月度汇总</div></div>
+    <div class="kpi ok"><div class="label">已到店</div><div class="value" id="kpi-arrived">–</div><div class="sub">到店状态已确认</div></div>
+    <div class="kpi ok"><div class="label">已成交</div><div class="value" id="kpi-closed">–</div><div class="sub">成交状态已确认</div></div>
+    <div class="kpi warn"><div class="label">待跟进</div><div class="value" id="kpi-pending">–</div><div class="sub">未到店且未成交</div></div>
+  </div>
+
+  <div class="card">
+    <h2>本月资源明细</h2>
+    <div class="filter-bar">
+      <select id="f-store"><option value="">全部门店</option><option>LATTE拿铁私教健身</option><option>LATTE 运动艺术空间</option></select>
+      <select id="f-source"><option value="">全部来源</option></select>
+      <select id="f-status">
+        <option value="">全部状态</option>
+        <option value="待到店">待到店</option>
+        <option value="已到店未成交">已到店未成交</option>
+        <option value="已成交">已成交</option>
+      </select>
+      <input id="f-search" type="text" placeholder="搜索姓名…" />
+    </div>
+    <div class="count-label" id="main-count">共 0 条记录</div>
+    <div class="tablebox">
+      <table>
+        <thead><tr>
+          <th>月份</th><th>门店</th><th>姓名</th><th>来源</th><th>负责人</th><th>体验教练</th><th>到店状态</th><th>成交状态</th><th>备注</th>
+        </tr></thead>
+        <tbody id="main-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>今日新增资源</h2>
+    <div class="count-label" id="daily-count">共 0 条记录</div>
+    <div class="tablebox">
+      <table>
+        <thead><tr>
+          <th>日期</th><th>门店</th><th>姓名</th><th>来源</th><th>意向</th><th>跟进人</th><th>状态</th>
+        </tr></thead>
+        <tbody id="daily-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+let monthlyRows = [];
+
+function statusOf(row) {
+  const arrived = row[6];
+  const closed = row[7];
+  if (closed === '已成交') return '已成交';
+  if (arrived === '已到店') return '已到店未成交';
+  return '待到店';
+}
+
+function arrivedTag(v) {
+  return v === '已到店'
+    ? '<span class="tag ok">已到店</span>'
+    : '<span class="tag gray">未到店</span>';
+}
+
+function closedTag(v) {
+  return v === '已成交'
+    ? '<span class="tag ok">已成交</span>'
+    : '<span class="tag danger">未成交</span>';
+}
+
+function renderMain() {
+  const store = document.getElementById('f-store').value;
+  const source = document.getElementById('f-source').value;
+  const status = document.getElementById('f-status').value;
+  const search = document.getElementById('f-search').value.trim().toLowerCase();
+
+  const filtered = monthlyRows.filter(r => {
+    if (store && r[1] !== store) return false;
+    if (source && r[3] !== source) return false;
+    if (status && statusOf(r) !== status) return false;
+    if (search && !String(r[2]).toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  document.getElementById('main-count').textContent = `共 ${filtered.length} 条记录`;
+  const tbody = document.getElementById('main-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">暂无数据</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(r =>
+    `<tr>
+      <td>${r[0]||''}</td>
+      <td>${r[1]||''}</td>
+      <td>${r[2]||''}</td>
+      <td>${r[3]||''}</td>
+      <td>${r[4]||''}</td>
+      <td>${r[5]||''}</td>
+      <td>${arrivedTag(r[6])}</td>
+      <td>${closedTag(r[7])}</td>
+      <td style="color:var(--muted);font-size:12px">${r[9]||''}</td>
+    </tr>`
+  ).join('');
+}
+
+function renderDaily(rows) {
+  document.getElementById('daily-count').textContent = `共 ${rows.length} 条记录`;
+  const tbody = document.getElementById('daily-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">暂无数据</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r =>
+    `<tr>
+      <td>${r[0]||''}</td>
+      <td>${r[1]||''}</td>
+      <td>${r[2]||''}</td>
+      <td>${r[3]||''}</td>
+      <td>${r[4]||''}</td>
+      <td>${r[5]||''}</td>
+      <td><span class="tag warn">${r[6]||''}</span></td>
+    </tr>`
+  ).join('');
+}
+
+Promise.all([
+  fetch('/data/staff-resources.json').then(r => r.json()),
+  fetch('/data/staff-revenue.json').then(r => r.json()).catch(() => ({}))
+]).then(([res]) => {
+  monthlyRows = res.monthlyDetails || [];
+  const daily = res.dailyDetails || [];
+  const summary = res.monthlySummary || [];
+
+  // KPIs
+  const total = summary[0] ? summary[0][1] : monthlyRows.length;
+  const arrived = monthlyRows.filter(r => r[6] === '已到店').length;
+  const closed = monthlyRows.filter(r => r[7] === '已成交').length;
+  const pending = monthlyRows.filter(r => r[6] !== '已到店' && r[7] !== '已成交').length;
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-arrived').textContent = arrived;
+  document.getElementById('kpi-closed').textContent = closed;
+  document.getElementById('kpi-pending').textContent = pending;
+
+  // Populate source filter
+  const sources = [...new Set(monthlyRows.map(r => r[3]).filter(Boolean))];
+  const sel = document.getElementById('f-source');
+  sources.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+
+  renderMain();
+  renderDaily(daily);
+});
+
+['f-store','f-source','f-status'].forEach(id => document.getElementById(id).addEventListener('change', renderMain));
+document.getElementById('f-search').addEventListener('input', renderMain);
+</script>
+</body>
+</html>

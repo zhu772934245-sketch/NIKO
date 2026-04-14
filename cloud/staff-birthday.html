@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的生日礼物 | LATTE运动健身</title>
+  <style>
+    :root{
+      --bg:#f6f1ef;
+      --text:#2e2624;
+      --muted:#6b5a54;
+      --brand:#b8846c;
+      --soft:#f7efeb;
+      --line:#ead8cf;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      min-height:100vh;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(216,180,160,.28), transparent 28%),
+        radial-gradient(circle at left center, rgba(196,160,140,.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255,231,214,.50), transparent 24%),
+        #f6f1ef;
+      overflow-x:hidden;
+    }
+    a{text-decoration:none;color:inherit}
+
+    .page{
+      opacity:0;
+      transform:translateY(24px) scale(.985);
+      transition:opacity .9s ease, transform .9s ease;
+    }
+    .page.show{
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+
+    .intro-overlay{
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,.18), transparent 36%),
+        linear-gradient(180deg, rgba(184,136,108,.95) 0%, rgba(217,188,171,.94) 55%, rgba(246,241,239,.98) 100%);
+      overflow:hidden;
+      transition:opacity .8s ease, visibility .8s ease;
+    }
+    .intro-overlay.hide{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+    .intro-content{
+      text-align:center;
+      color:#fffaf7;
+      padding:24px;
+      position:relative;
+      z-index:2;
+    }
+    .intro-badge{
+      display:inline-block;
+      margin-bottom:18px;
+      padding:8px 14px;
+      border:1px solid rgba(255,255,255,.45);
+      border-radius:999px;
+      font-size:12px;
+      letter-spacing:.22em;
+      text-transform:uppercase;
+      background:rgba(255,255,255,.12);
+      backdrop-filter:blur(8px);
+      animation:introFade 1s ease both;
+    }
+    .intro-title{
+      margin:0;
+      font-size:66px;
+      line-height:1.1;
+      font-weight:600;
+      letter-spacing:.06em;
+      text-shadow:0 10px 30px rgba(80,55,45,.18);
+      animation:introPop 1.2s ease both;
+    }
+    .intro-sub{
+      margin-top:16px;
+      font-size:18px;
+      color:rgba(255,250,247,.92);
+      animation:introFade 1.3s ease both;
+    }
+    .intro-particle{
+      position:absolute;
+      top:-40px;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:rgba(255,255,255,.65);
+      animation:fall linear forwards;
+      pointer-events:none;
+    }
+
+    .container{max-width:1180px;margin:0 auto;padding:28px 24px 40px}
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      margin-bottom:22px;
+      flex-wrap:wrap;
+    }
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:.04em;
+    }
+    .top-actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .top-btn{
+      border:none;
+      border-radius:14px;
+      padding:12px 18px;
+      background:#2f2623;
+      color:#fff;
+      cursor:pointer;
+      font-size:14px;
+      transition:transform .2s ease, opacity .2s ease;
+    }
+    .top-btn:hover{
+      transform:translateY(-2px);
+      opacity:.96;
+    }
+    .top-btn.secondary{
+      background:#fff;
+      color:#6c5851;
+      border:1px solid var(--line);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.08fr .92fr;
+      gap:28px;
+    }
+    .card{
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(255,255,255,.6);
+      backdrop-filter:blur(10px);
+      border-radius:30px;
+      box-shadow:0 16px 40px rgba(80,55,45,.08);
+    }
+    .left{
+      padding:32px;
+      animation:fadeUp .8s .15s ease both;
+    }
+    .rightStack{
+      display:flex;
+      flex-direction:column;
+      gap:28px;
+      animation:fadeUp .8s .25s ease both;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      background:#fff7f3;
+      padding:8px 16px;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.22em;
+      color:#b27c69;
+      margin-bottom:16px;
+      animation:fadeUp .6s .25s ease both;
+    }
+    .company{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#8d6a5b;
+      margin-bottom:18px;
+      animation:fadeUp .7s .35s ease both;
+    }
+    .company small{
+      font-size:12px;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+    }
+    h1{
+      margin:0;
+      font-size:54px;
+      line-height:1.12;
+      font-weight:500;
+      animation:fadeUp .8s .45s ease both;
+    }
+    .accent{color:var(--brand)}
+    .sub{
+      margin:20px 0 0;
+      color:var(--muted);
+      line-height:1.9;
+      font-size:17px;
+      max-width:760px;
+      animation:fadeUp .8s .55s ease both;
+    }
+
+    .giftBox{
+      margin-top:30px;
+      background:linear-gradient(180deg,#f8f1ed 0%, #f3e7e1 100%);
+      border-radius:28px;
+      padding:24px;
+      border:1px solid rgba(234,216,207,.9);
+      box-shadow:0 10px 24px rgba(120,90,75,.06);
+      animation:fadeUp .9s .65s ease both;
+    }
+    .giftLabel{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#9a715f;
+      font-size:12px;
+      letter-spacing:.24em;
+      text-transform:uppercase;
+    }
+    h2{
+      margin:16px 0 0;
+      font-size:30px;
+      font-weight:500;
+    }
+    .desc{
+      margin-top:16px;
+      color:var(--muted);
+      line-height:1.95;
+      font-size:16px;
+      white-space:pre-line;
+    }
+    .giftItem{
+      margin-top:18px;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:18px;
+      padding:16px;
+      color:#5f4f4a;
+      line-height:1.8;
+      box-shadow:0 6px 18px rgba(80,55,45,.04);
+    }
+    .giftImageWrap{
+      margin-top:16px;
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:#fff;
+      box-shadow:0 8px 20px rgba(80,55,45,.05);
+    }
+    .giftImage{
+      display:block;
+      width:100%;
+      height:auto;
+      object-fit:cover;
+    }
+
+    .sideHero{
+      overflow:hidden;
+      background:linear-gradient(180deg,#cab2a4 0%, #e7d7cf 46%, #f8f2ef 100%);
+      padding:30px;
+    }
+    .sideTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .pill{
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.6);
+      padding:6px 12px;
+      font-size:11px;
+      letter-spacing:.24em;
+      text-transform:uppercase;
+      color:#6c5851;
+    }
+    .floating{
+      margin-top:36px;
+      aspect-ratio:4/5;
+      border-radius:28px;
+      border:1px solid rgba(255,255,255,.5);
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,.7), transparent 30%),
+        linear-gradient(180deg, rgba(120,90,75,.12), rgba(255,255,255,.22));
+      padding:24px;
+      box-shadow:inset 0 2px 10px rgba(0,0,0,.04);
+      animation:floatY 4.6s ease-in-out infinite;
+    }
+    .floatingInner{
+      height:100%;
+      border-radius:24px;
+      border:1px solid rgba(255,255,255,.4);
+      background:rgba(255,255,255,.24);
+      backdrop-filter:blur(8px);
+      padding:24px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .miniUp{
+      font-size:12px;
+      letter-spacing:.2em;
+      text-transform:uppercase;
+      color:#7f6258;
+    }
+    .cardWords{
+      margin-top:16px;
+      font-size:38px;
+      line-height:1.2;
+      color:#3a2f2b;
+    }
+    .quote{
+      border-radius:20px;
+      background:rgba(255,255,255,.58);
+      padding:20px;
+      font-size:15px;
+      line-height:1.9;
+      color:#5f4f4a;
+    }
+
+    .details{
+      padding:28px;
+      animation:fadeUp .9s .35s ease both;
+    }
+    .details h3{
+      margin:0;
+      font-size:28px;
+      font-weight:500;
+    }
+    .detailItem{
+      display:flex;
+      gap:12px;
+      margin-top:18px;
+    }
+    .icon{
+      width:20px;
+      height:20px;
+      margin-top:4px;
+      color:#a27866;
+      flex:0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .detailItem strong{
+      display:block;
+      margin-bottom:4px;
+    }
+    .detailItem div:last-child{
+      color:#63534d;
+      line-height:1.8;
+    }
+
+    .claim{
+      margin-top:28px;
+      padding:30px;
+      background:linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(247,239,235,.95) 100%);
+      border:1px solid rgba(234,216,207,.95);
+      animation:fadeUp .9s .45s ease both;
+    }
+    .claimGrid{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:28px;
+      align-items:center;
+    }
+    .label{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      letter-spacing:.24em;
+      text-transform:uppercase;
+      color:#9d7362;
+    }
+    .code{
+      margin-top:12px;
+      font-size:46px;
+      font-weight:600;
+      letter-spacing:.08em;
+      word-break:break-all;
+      color:#9a6c57;
+    }
+    .copyBtn{
+      background:#2f2623;
+      color:#fff;
+      border:none;
+      border-radius:18px;
+      padding:15px 22px;
+      cursor:pointer;
+      font-size:15px;
+      transition:transform .2s ease, opacity .2s ease;
+    }
+    .copyBtn:hover{
+      transform:translateY(-2px);
+      opacity:.96;
+    }
+
+    .musicControl{
+      position:fixed;
+      right:24px;
+      bottom:24px;
+      z-index:30;
+    }
+    .musicBtn{
+      border:none;
+      border-radius:999px;
+      padding:14px 18px;
+      background:linear-gradient(135deg,#2f2623 0%, #6f4e43 100%);
+      color:#fff;
+      font-size:14px;
+      cursor:pointer;
+      box-shadow:0 10px 28px rgba(0,0,0,.2);
+      transition:transform .2s ease, opacity .2s ease;
+    }
+    .musicBtn:hover{
+      transform:translateY(-2px);
+      opacity:.96;
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(18px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes floatY{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+    @keyframes introPop{
+      0%{opacity:0;transform:scale(.8) translateY(18px)}
+      60%{opacity:1;transform:scale(1.03) translateY(0)}
+      100%{opacity:1;transform:scale(1)}
+    }
+    @keyframes introFade{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes fall{
+      0%{opacity:0;transform:translateY(-40px) scale(.6)}
+      15%{opacity:1}
+      100%{opacity:0;transform:translateY(110vh) scale(1)}
+    }
+
+    @media (max-width:980px){
+      .grid,.claimGrid{grid-template-columns:1fr}
+      h1{font-size:40px}
+      .code{font-size:32px}
+      .cardWords{font-size:30px}
+      .musicControl{right:16px;bottom:16px}
+      .musicBtn{padding:12px 15px;font-size:13px}
+      .intro-title{font-size:44px}
+      .intro-sub{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-content">
+      <div class="intro-badge">Birthday Surprise</div>
+      <h1 class="intro-title">生日快乐</h1>
+      <div class="intro-sub">愿你被温柔看见，也被认真庆祝</div>
+    </div>
+  </div>
+
+  <div class="page" id="pageContent">
+    <div class="container">
+      <div class="topbar">
+        <div class="logo">LATTE运动健身</div>
+        <div class="top-actions">
+          <a class="top-btn secondary" href="/staff-home.html">返回内部首页</a>
+          <button class="top-btn" id="logoutBtn">退出登录</button>
+        </div>
+      </div>
+
+      <section class="grid">
+        <div class="card left">
+          <div class="badge">✦ Birthday Surprise</div>
+
+          <div class="company">
+            <span>✦</span>
+            <small id="companyName"></small>
+          </div>
+
+          <h1><span id="employeeName"></span><br><span class="accent" id="birthdayText"></span></h1>
+          <p class="sub" id="brandSub"></p>
+
+          <div class="giftBox">
+            <div class="giftLabel">🎁 Birthday Gift</div>
+            <h2 id="giftTitle"></h2>
+            <p class="desc" id="giftDesc"></p>
+            <div class="giftItem" id="giftItem"></div>
+
+            <div class="giftImageWrap">
+              <img id="giftImage" class="giftImage" src="/gift-photo.png" alt="生日礼物图片" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rightStack">
+          <div class="card sideHero">
+            <div class="sideTop">
+              <div style="padding:12px;border-radius:16px;background:rgba(255,255,255,.6)">☕</div>
+              <div class="pill">Latte Style</div>
+            </div>
+
+            <div class="floating">
+              <div class="floatingInner">
+                <div>
+                  <div class="miniUp">Birthday Card</div>
+                  <div class="cardWords">生日快乐<br>愿你始终明亮而自由</div>
+                </div>
+
+                <div class="quote">
+                  “愿这一份小小的生日心意，陪你记住：你的认真、温柔与光亮，都值得被看见。”
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card details">
+            <h3>领取说明</h3>
+
+            <div class="detailItem">
+              <div class="icon">🗓</div>
+              <div>
+                <strong>领取时间</strong>
+                <div id="validDate"></div>
+              </div>
+            </div>
+
+            <div class="detailItem">
+              <div class="icon">⏳</div>
+              <div>
+                <strong>陪伴天数</strong>
+                <div id="daysText"></div>
+              </div>
+            </div>
+
+            <div class="detailItem">
+              <div class="icon">📍</div>
+              <div>
+                <strong>领取地点</strong>
+                <div id="location"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card claim">
+        <div class="claimGrid">
+          <div>
+            <div class="label">🎁 Claim Code</div>
+            <div class="code" id="claimCode"></div>
+            <p class="sub" style="margin-top:14px;font-size:16px" id="claimTip"></p>
+          </div>
+
+          <button class="copyBtn" id="copyBtn">复制核销码</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="musicControl">
+    <button id="musicBtn" class="musicBtn">🎵 播放音乐</button>
+  </div>
+
+  <audio id="bgMusic" autoplay loop playsinline webkit-playsinline>
+    <source src="/music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const currentUser = localStorage.getItem("latte_staff_user");
+
+    if (!currentUser) {
+      window.location.href = "/staff-login.html";
+    }
+
+    const user = JSON.parse(currentUser);
+
+    const staffList = [
+      {
+        name: "雯雯",
+        phoneLast4: "4382",
+        birthday: "2026-03-30",
+        joinDate: "2025-05-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-WW-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "小米",
+        phoneLast4: "1935",
+        birthday: "2026-06-04",
+        joinDate: "2022-09-17",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-XM-2026",
+        location: "LATTE 阳光店前台"
+      },
+      {
+        name: "任洁",
+        phoneLast4: "6975",
+        birthday: "1999-08-09",
+        joinDate: "2023-10-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-RJ-2026",
+        location: "LATTE 阳光店前台"
+      },
+      {
+        name: "刘娟",
+        phoneLast4: "7175",
+        birthday: "2026-09-07",
+        joinDate: "2025-06-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-LJ-2026",
+        location: "LATTE 阳光店前台"
+      },
+      {
+        name: "孙劲峰",
+        phoneLast4: "3900",
+        birthday: "1998-12-02",
+        joinDate: "2025-05-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-SJF-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "琳达",
+        phoneLast4: "2636",
+        birthday: "1997-04-29",
+        joinDate: "2025-03-09",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-LINDA-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "化润乾",
+        phoneLast4: "8131",
+        birthday: "2000-11-20",
+        joinDate: "2025-05-20",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-HRQ-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "AMBER",
+        phoneLast4: "0631",
+        birthday: "2026-12-02",
+        joinDate: "2021-09-01",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-AMBER-2026",
+        location: "LATTE 学士店前台"
+      },
+      {
+        name: "NIKO",
+        phoneLast4: "7999",
+        birthday: "1996-04-01",
+        joinDate: "2021-09-01",
+        gift: "生日咖啡券 1 张 + 专属生日小礼物",
+        claimCode: "LATTE-NIKO-2026",
+        location: "LATTE 阳光店前台"
+      }
+    ];
+
+    const currentStaff = staffList.find(item => item.phoneLast4 === user.phoneLast4);
+
+    if (!currentStaff) {
+      alert("未找到当前员工生日资料");
+      window.location.href = "/staff-home.html";
+    }
+
+    const calcDays = (from, to) => {
+      const a = new Date(from + "T00:00:00");
+      const b = new Date(to + "T00:00:00");
+      const diff = b.getTime() - a.getTime();
+      if (Number.isNaN(diff)) return "--";
+      return Math.floor(diff / (1000 * 60 * 60 * 24)).toString();
+    };
+
+    const formatDate = (s) => {
+      const parts = s.split("-");
+      if (parts.length !== 3) return s;
+      return `${parts[0]} 年 ${Number(parts[1])} 月 ${Number(parts[2])} 日`;
+    };
+
+    const days = calcDays(currentStaff.joinDate, currentStaff.birthday);
+
+    const data = {
+      companyName: "LATTE运动健身",
+      employeeName: currentStaff.name,
+      birthdayText: "生日快乐",
+      brandSub: "这一天，愿你被认真庆祝，被温柔看见，也被好好珍惜。",
+      giftTitle: "你的专属生日礼物已为你准备好",
+      giftDesc:
+        `从 ${formatDate(currentStaff.joinDate)} 入职，到 ${formatDate(currentStaff.birthday)} 这一天，你已经和 LATTE 一起走过了 ${days} 天。\n\n在这 ${days} 天里，你把认真放进日常，把温柔留在细节，也把属于自己的光，安静而坚定地留在了这里。那些被你认真对待的瞬间，那些不声张却始终稳定的付出，我们都记得。\n\n站在公司的角度，我们一直相信，每一位女性都值得被认真看见，也值得在属于自己的这一天，被温柔以待、被郑重庆祝。\n\n谢谢你这一路的投入、陪伴与付出。愿你在新的一岁里，仍然可以柔软地生活，也坚定地做自己；愿你继续明亮、自由、被爱，也始终被认真珍惜。`,
+      gift: currentStaff.gift,
+      claimCode: currentStaff.claimCode,
+      claimTip: "到店后向负责人出示本页面或核销码即可领取。",
+      validDate: `仅限 ${formatDate(currentStaff.birthday)} 当天领取`,
+      location: currentStaff.location,
+      daysText: `从 ${currentStaff.joinDate} 到 ${currentStaff.birthday}，一共 ${days} 天`
+    };
+
+    function setText(id, text){
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    setText("companyName", data.companyName);
+    setText("employeeName", data.employeeName);
+    setText("birthdayText", data.birthdayText);
+    setText("brandSub", data.brandSub);
+    setText("giftTitle", data.giftTitle);
+    setText("giftDesc", data.giftDesc);
+    setText("giftItem", data.gift);
+    setText("validDate", data.validDate);
+    setText("daysText", data.daysText);
+    setText("location", data.location);
+    setText("claimCode", data.claimCode);
+    setText("claimTip", data.claimTip);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try{
+        await navigator.clipboard.writeText(data.claimCode);
+        document.getElementById("copyBtn").textContent = "已复制核销码";
+        setTimeout(() => {
+          document.getElementById("copyBtn").textContent = "复制核销码";
+        }, 1500);
+      }catch(e){
+        document.getElementById("copyBtn").textContent = "复制失败，请手动复制";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("latte_staff_user");
+      window.location.href = "/staff-login.html";
+    });
+
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    async function tryAutoPlay() {
+      try {
+        await bgMusic.play();
+        musicBtn.textContent = "🎵 暂停音乐";
+      } catch (e) {
+        musicBtn.textContent = "🎵 点击播放音乐";
+      }
+    }
+
+    musicBtn.addEventListener("click", async () => {
+      if (bgMusic.paused) {
+        try {
+          await bgMusic.play();
+          musicBtn.textContent = "🎵 暂停音乐";
+        } catch (e) {
+          musicBtn.textContent = "🎵 点击播放音乐";
+        }
+      } else {
+        bgMusic.pause();
+        musicBtn.textContent = "🎵 播放音乐";
+      }
+    });
+
+    function spawnIntroParticles() {
+      const overlay = document.getElementById("introOverlay");
+      for (let i = 0; i < 24; i++) {
+        const p = document.createElement("span");
+        p.className = "intro-particle";
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.animationDuration = `${3 + Math.random() * 2}s`;
+        p.style.animationDelay = `${Math.random() * 1.2}s`;
+        p.style.opacity = 0.3 + Math.random() * 0.5;
+        p.style.width = `${6 + Math.random() * 8}px`;
+        p.style.height = p.style.width;
+        overlay.appendChild(p);
+      }
+    }
+
+    spawnIntroParticles();
+
+    setTimeout(() => {
+      document.getElementById("introOverlay").classList.add("hide");
+      document.getElementById("pageContent").classList.add("show");
+      tryAutoPlay();
+    }, 2200);
+  </script>
+</body>
+</html>

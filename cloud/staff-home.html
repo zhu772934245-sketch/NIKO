@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>员工内部首页 | LATTE运动健身</title>
+
+  <style>
+    :root{
+      --bg:#f6f1ee;
+      --card:#fffaf7;
+      --text:#2f2623;
+      --muted:#6f625b;
+      --brand:#b88972;
+      --brand-deep:#8f6757;
+      --line:#e9d8cf;
+      --soft:#f3e7e1;
+      --shadow:0 12px 32px rgba(80,55,45,.06);
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(216,180,160,.22), transparent 26%),
+        radial-gradient(circle at left center, rgba(196,160,140,.14), transparent 28%),
+        #f6f1ee;
+      color:var(--text);
+    }
+
+    a{text-decoration:none;color:inherit}
+
+    .container{
+      max-width:1120px;
+      margin:0 auto;
+      padding:28px 24px 40px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:28px;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+
+    .logo{
+      font-size:24px;
+      font-weight:700;
+    }
+
+    .topbar-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .logout,.admin-btn,.top-link{
+      border:none;
+      border-radius:14px;
+      padding:12px 18px;
+      cursor:pointer;
+      font-size:14px;
+      color:#fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .logout{background:#2f2623}
+    .admin-btn{background:#b88972}
+    .top-link{background:#8f6757}
+
+    .hero{
+      background:#fff;
+      border-radius:30px;
+      padding:32px;
+      margin-bottom:26px;
+      box-shadow:0 16px 40px rgba(80,55,45,.08);
+    }
+
+    .eyebrow{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:var(--soft);
+      font-size:12px;
+      margin-bottom:18px;
+      color:#8f6757;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+
+    h1{
+      margin:0 0 12px;
+      font-size:42px;
+      line-height:1.2;
+      font-weight:600;
+    }
+
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.9;
+      font-size:16px;
+      max-width:760px;
+    }
+
+    .hero-actions{
+      margin-top:22px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .hero-actions a{
+      display:inline-block;
+      padding:12px 18px;
+      border-radius:14px;
+      background:var(--card);
+      border:1px solid var(--line);
+      color:var(--text);
+      font-size:14px;
+      box-shadow:0 4px 14px rgba(80,55,45,.03);
+    }
+
+    .hero-actions a.primary{
+      background:var(--brand);
+      color:#fff;
+      border-color:var(--brand);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:20px;
+    }
+
+    .card{
+      background:#fff;
+      border-radius:28px;
+      padding:28px;
+      box-shadow:0 10px 28px rgba(80,55,45,.05);
+    }
+
+    .card h2{
+      margin:0 0 12px;
+      font-size:28px;
+      font-weight:600;
+    }
+
+    .card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.8;
+      font-size:15px;
+    }
+
+    .btn{
+      display:inline-block;
+      margin-top:20px;
+      padding:12px 20px;
+      border-radius:16px;
+      background:var(--brand);
+      color:#fff;
+      font-size:15px;
+    }
+
+    .sub-btn{
+      display:inline-block;
+      margin-top:12px;
+      padding:10px 16px;
+      border-radius:14px;
+      background:#f3e7e1;
+      color:#8f6757;
+      font-size:14px;
+    }
+
+    #birthdayRoomCard{
+      background:linear-gradient(135deg,#fffaf7,#f8ece6);
+      border:1px solid #e8d2c7;
+    }
+
+    .tip{
+      margin-top:26px;
+      padding:20px;
+      background:#fff;
+      border-radius:20px;
+      color:#7a6961;
+      line-height:1.8;
+      font-size:14px;
+    }
+
+    .admin-panel{
+      display:none;
+      margin-top:24px;
+      padding:22px;
+      background:#fff;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--line);
+    }
+
+    .admin-panel h3{
+      margin:0 0 8px;
+      font-size:22px;
+    }
+
+    .admin-panel p{
+      margin:0 0 16px;
+      color:var(--muted);
+      line-height:1.8;
+      font-size:14px;
+    }
+
+    .admin-links{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .admin-links a{
+      display:inline-block;
+      padding:12px 18px;
+      border-radius:14px;
+      background:var(--card);
+      border:1px solid var(--line);
+      color:var(--text);
+      font-size:14px;
+    }
+
+    .admin-links a.primary{
+      background:var(--brand);
+      border-color:var(--brand);
+      color:#fff;
+    }
+
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr}
+      h1{font-size:34px}
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <div class="logo">LATTE运动健身</div>
+    <div class="topbar-actions">
+      <a class="top-link" href="/staff-coaches.html">团队资料</a>
+      <button class="admin-btn" id="adminBtn">管理员</button>
+      <button class="logout" id="logoutBtn">退出登录</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">Staff Home</div>
+    <h1 id="welcomeTitle">欢迎回来</h1>
+    <p id="welcomeText">这里是你的内部工作空间。</p>
+
+    <div class="hero-actions">
+      <a href="/staff-coaches.html">进入团队页面</a>
+      <a href="/birthday-room.html">公共祝福页</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>教练团队</h2>
+      <p>查看内部教练团队资料、门店信息与基础页面入口。</p>
+      <a class="btn" href="/staff-coaches.html">进入团队页面</a>
+    </article>
+
+    <article class="card">
+      <h2 id="myBirthdayTitle">我的生日礼物</h2>
+      <p id="myBirthdayDesc">查看你的生日相关页面。</p>
+      <a class="btn" id="myBirthdayBtn" href="/birthday-room.html">进入</a>
+    </article>
+
+    <article class="card" id="birthdayRoomCard" style="display:none;">
+      <h2>今日寿星</h2>
+      <p id="birthdayRoomText">今天有寿星，一起送祝福。</p>
+      <a class="btn" href="/birthday-room.html">进入生日房间</a>
+    </article>
+
+  </section>
+
+  <div class="tip">
+    内部系统 · 自动生日识别 · 生日专属页 / 公共祝福页分流 · 任务截图上传入口已集成
+  </div>
+
+</div>
+
+<!-- 生日提醒弹窗 -->
+<div id="birthdayPopup" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(47,38,35,.38);
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    width:100%;
+    max-width:420px;
+    background:#fffaf7;
+    border-radius:28px;
+    padding:28px 24px;
+    box-shadow:0 20px 50px rgba(80,55,45,.18);
+    text-align:center;
+  ">
+    <div style="
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:#f3e7e1;
+      color:#8f6757;
+      font-size:12px;
+      letter-spacing:.18em;
+      margin-bottom:14px;
+    ">BIRTHDAY NOTICE</div>
+
+    <h3 id="birthdayPopupTitle" style="
+      margin:0 0 12px;
+      font-size:28px;
+      color:#2f2623;
+      font-weight:600;
+    ">今日寿星提醒</h3>
+
+    <p id="birthdayPopupText" style="
+      margin:0;
+      color:#6f625b;
+      line-height:1.9;
+      font-size:15px;
+    ">今天有人生日，记得送上一句祝福。</p>
+
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:22px; flex-wrap:wrap;">
+      <button id="closeBirthdayPopup" style="
+        border:none;
+        border-radius:14px;
+        padding:12px 18px;
+        background:#eee3dc;
+        color:#6f625b;
+        cursor:pointer;
+        font-size:14px;
+      ">稍后再说</button>
+
+      <a id="goBirthdayRoomBtn" href="/birthday-room.html" style="
+        display:inline-block;
+        border-radius:14px;
+        padding:12px 18px;
+        background:#b88972;
+        color:#fff;
+        text-decoration:none;
+        font-size:14px;
+      ">去送祝福</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const currentUser = localStorage.getItem("latte_staff_user");
+
+if (!currentUser) {
+  window.location.href = "/staff-login.html";
+}
+
+const user = JSON.parse(currentUser);
+
+document.getElementById("welcomeTitle").textContent = `欢迎回来，${user.name}`;
+document.getElementById("welcomeText").textContent =
+  `${user.name}，这里是 LATTE 员工内部页面。你可以在这里查看团队资料、进入生日页，也可以通过任务入口提交截图。`;
+
+const staffList = [
+  { name:"雯雯", birthday:"2026-03-30", birthdayType:"lunar", lunarBirthdayThisYear:"2026-03-30" },
+  { name:"小米", birthday:"2026-06-04", birthdayType:"lunar", lunarBirthdayThisYear:"2026-06-04" },
+  { name:"任洁", birthday:"1999-08-09", birthdayType:"solar", lunarBirthdayThisYear:"" },
+  { name:"刘娟", birthday:"2026-09-07", birthdayType:"lunar", lunarBirthdayThisYear:"2026-09-07" },
+  { name:"孙劲峰", birthday:"1998-12-02", birthdayType:"solar", lunarBirthdayThisYear:"" },
+  { name:"琳达", birthday:"1997-04-29", birthdayType:"solar", lunarBirthdayThisYear:"" },
+  { name:"化润乾", birthday:"2000-11-20", birthdayType:"solar", lunarBirthdayThisYear:"" },
+  { name:"AMBER", birthday:"2026-12-02", birthdayType:"lunar", lunarBirthdayThisYear:"2026-12-02" },
+  { name:"NIKO", birthday:"1996-04-01", birthdayType:"solar", lunarBirthdayThisYear:"" }
+];
+
+function getReminderBirthdayDate(item) {
+  if (item.birthdayType === "lunar" && item.lunarBirthdayThisYear) {
+    return item.lunarBirthdayThisYear;
+  }
+  return item.birthday;
+}
+
+function isBirthdayToday(item) {
+  const dateString = getReminderBirthdayDate(item);
+  if (!dateString) return false;
+
+  const d = new Date(dateString);
+  if (Number.isNaN(d.getTime())) return false;
+
+  const t = new Date();
+  return d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+}
+
+function showBirthdayPopup(names) {
+  const popup = document.getElementById("birthdayPopup");
+  const title = document.getElementById("birthdayPopupTitle");
+  const text = document.getElementById("birthdayPopupText");
+  const closeBtn = document.getElementById("closeBirthdayPopup");
+
+  title.textContent = "今日寿星提醒";
+  text.textContent = `今天是 ${names} 的生日，去送一句祝福吧。`;
+
+  popup.style.display = "flex";
+
+  closeBtn.onclick = () => {
+    popup.style.display = "none";
+  };
+
+  popup.onclick = (e) => {
+    if (e.target === popup) {
+      popup.style.display = "none";
+    }
+  };
+}
+
+const todayBirthdayList = staffList.filter(isBirthdayToday);
+const birthdayRoomCard = document.getElementById("birthdayRoomCard");
+const birthdayRoomText = document.getElementById("birthdayRoomText");
+
+const myBirthdayTitle = document.getElementById("myBirthdayTitle");
+const myBirthdayDesc = document.getElementById("myBirthdayDesc");
+const myBirthdayBtn = document.getElementById("myBirthdayBtn");
+
+const currentBirthdayOwner = todayBirthdayList.find(item => item.name === user.name);
+
+if (todayBirthdayList.length > 0) {
+  birthdayRoomCard.style.display = "block";
+
+  const names = todayBirthdayList.map(item => item.name).join("、");
+  birthdayRoomText.textContent = `今天的寿星是 ${names}，一起送上祝福。`;
+
+  const popupKey = `latte_birthday_popup_${new Date().toDateString()}_${user.name}`;
+  const hasSeenPopup = sessionStorage.getItem(popupKey);
+
+  if (!hasSeenPopup) {
+    showBirthdayPopup(names);
+    sessionStorage.setItem(popupKey, "1");
+  }
+}
+
+if (currentBirthdayOwner) {
+  myBirthdayTitle.textContent = "今日专属生日礼物";
+  myBirthdayDesc.textContent =
+    "今天是你的生日，点击后将进入你的专属生日页面，查看公司送给你的祝福、礼物与核销码。";
+  myBirthdayBtn.textContent = "进入专属生日页";
+  myBirthdayBtn.href = "/staff-birthday.html";
+} else {
+  myBirthdayTitle.textContent = "生日祝福入口";
+  myBirthdayDesc.textContent =
+    "今天不是你的生日。点击后将进入公共祝福页，查看公司送给今日寿星的祝福，并为寿星留言。";
+  myBirthdayBtn.textContent = "进入公共祝福页";
+  myBirthdayBtn.href = "/birthday-room.html";
+}
+
+document.getElementById("logoutBtn").onclick = () => {
+  localStorage.removeItem("latte_staff_user");
+  window.location.href = "/staff-login.html";
+};
+
+document.getElementById("adminBtn").onclick = () => {
+  window.location.href = "/staff-admin.html";
+};
+</script>
+</body>
+</html>

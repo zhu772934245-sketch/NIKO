@@ -1,0 +1,31 @@
+{
+  "project": "LATTE ops multi-machine control center",
+  "last_updated": "",
+  "machines": {
+    "macbook": {
+      "role": "observer",
+      "notes": "VS Code + human approvals"
+    },
+    "mac_mini": {
+      "role": "control_center",
+      "notes": "scheduler, sync, local brain"
+    },
+    "main_host": {
+      "role": "executor",
+      "notes": "playwright, IWOD, OCR, local qwen"
+    },
+    "server": {
+      "role": "gateway",
+      "notes": "upload entry, sync staging, web data"
+    }
+  },
+  "known_facts": [
+    "主机支持 --use-mac-mini 协同模式",
+    "Mac mini 负责采集并推送到服务器暂存区",
+    "主机负责执行 workflow 和生成 JSON",
+    "服务器既是上传入口也是同步中转站"
+  ],
+  "active_risks": [],
+  "open_questions": []
+}
+

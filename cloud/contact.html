@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>联系我们 | LATTE运动健身</title>
+  <style>
+    :root{
+      --bg:#f6f1ee;
+      --card:#fffaf7;
+      --text:#2f2623;
+      --muted:#6f625b;
+      --brand:#b88972;
+      --line:#e9d8cf;
+      --soft:#f3e7e1;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.8;
+    }
+    a{text-decoration:none;color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:0 24px}
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(246,241,238,.82);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(233,216,207,.8);
+    }
+    .nav{
+      min-height:74px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .logo{
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:.04em;
+    }
+    .nav-links{
+      display:flex;
+      gap:28px;
+      color:var(--muted);
+      font-size:15px;
+    }
+    .hero{
+      padding:72px 0 24px;
+    }
+    .eyebrow{
+      display:inline-block;
+      padding:8px 14px;
+      border-radius:999px;
+      background:var(--soft);
+      color:#8f6757;
+      font-size:12px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      margin-bottom:18px;
+    }
+    h1{
+      margin:0 0 16px;
+      font-size:52px;
+      line-height:1.15;
+      font-weight:600;
+    }
+    .lead{
+      max-width:760px;
+      font-size:18px;
+      color:var(--muted);
+      margin:0;
+    }
+    .panel{
+      padding:18px 0 40px;
+    }
+    .box{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:28px;
+      padding:30px;
+      box-shadow:0 10px 28px rgba(80,55,45,.05);
+    }
+    .box h2{
+      margin:0 0 12px;
+      font-size:30px;
+      font-weight:600;
+    }
+    .box p{
+      margin:0;
+      color:var(--muted);
+      font-size:17px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:18px;
+      margin-top:22px;
+    }
+    .item{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:20px;
+    }
+    .item strong{
+      display:block;
+      margin-bottom:8px;
+      font-size:15px;
+      color:#8f6757;
+      letter-spacing:.04em;
+    }
+    .item span{
+      color:var(--muted);
+      font-size:16px;
+    }
+    .btns{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-top:24px;
+    }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:14px 22px;
+      border-radius:16px;
+      font-size:15px;
+      border:1px solid transparent;
+      transition:.2s ease;
+    }
+    .btn-primary{
+      background:var(--brand);
+      color:#fff;
+    }
+    .btn-secondary{
+      background:#fff;
+      color:#8f6757;
+      border-color:var(--line);
+    }
+    footer{
+      padding:42px 0 32px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    @media (max-width:980px){
+      .nav{flex-direction:column;justify-content:center;padding:14px 0}
+      .nav-links{gap:16px;flex-wrap:wrap;justify-content:center}
+      h1{font-size:40px}
+      .grid{grid-template-columns:1fr}
+      .hero{padding:52px 0 20px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">LATTE运动健身</div>
+      <nav class="nav-links">
+        <a href="/">首页</a>
+        <a href="/about">关于我们</a>
+        <a href="/contact">联系我们</a>
+        <a href="/staff-login">员工入口</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Contact</div>
+      <h1>联系我们</h1>
+      <p class="lead">
+        如果你想更了解 LATTE，或者想预约体验训练，
+        欢迎通过下面的方式找到我们。
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="box">
+        <h2>来到 LATTE</h2>
+        <p>
+          期待你来到这里，开始一段更稳定、更有力量的改变。
+        </p>
+
+        <div class="grid">
+          <div class="item">
+            <strong>品牌名称</strong>
+            <span>LATTE运动健身</span>
+          </div>
+          <div class="item">
+            <strong>门店名称</strong>
+            <span>LATTE运动艺术空间</span>
+          </div>
+          <div class="item">
+            <strong>联系电话</strong>
+            <span>请填写你的联系电话</span>
+          </div>
+          <div class="item">
+            <strong>联系微信</strong>
+            <span>请填写你的微信号</span>
+          </div>
+          <div class="item">
+            <strong>营业时间</strong>
+            <span>09:00 - 22:00</span>
+          </div>
+          <div class="item">
+            <strong>门店地址</strong>
+            <span>请填写你的门店地址</span>
+          </div>
+        </div>
+
+        <div class="btns">
+          <a class="btn btn-primary" href="/">返回首页</a>
+          <a class="btn btn-secondary" href="/birthday">查看生日页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      LATTE运动健身 · 联系我们
+    </div>
+  </footer>
+</body>
+</html>

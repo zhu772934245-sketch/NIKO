@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工作流监控</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f7f8;
+      --fg: #202124;
+      --muted: #62666d;
+      --line: #d7dbe0;
+      --ok: #16803c;
+      --warn: #9a6700;
+      --bad: #b42318;
+      --run: #0969da;
+      --panel: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111315;
+        --fg: #eceff3;
+        --muted: #aeb5bd;
+        --line: #343941;
+        --panel: #191c20;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    header {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .running { color: var(--run); }
+    .success { color: var(--ok); }
+    .warning, .skipped { color: var(--warn); }
+    .failed { color: var(--bad); }
+
+    section {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 76px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    ol {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    li {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      min-height: 320px;
+      max-height: 62vh;
+      overflow: auto;
+      background: #0f1115;
+      color: #e8edf2;
+      border-radius: 8px;
+      font: 13px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 760px) {
+      main {
+        padding: 14px;
+      }
+
+      header {
+        display: block;
+      }
+
+      .badge {
+        margin-top: 10px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>工作流监控</h1>
+        <div class="muted" id="subtitle">等待数据</div>
+      </div>
+      <div class="badge" id="status">unknown</div>
+    </header>
+
+    <section class="grid">
+      <div class="metric"><strong>目标日期</strong><span id="targetDate">-</span></div>
+      <div class="metric"><strong>当前步骤</strong><span id="currentStep">-</span></div>
+      <div class="metric"><strong>开始时间</strong><span id="startedAt">-</span></div>
+      <div class="metric"><strong>更新时间</strong><span id="updatedAt">-</span></div>
+    </section>
+
+    <section>
+      <h2>步骤</h2>
+      <ol id="steps"></ol>
+    </section>
+
+    <section>
+      <h2>实时日志</h2>
+      <pre id="log">等待日志</pre>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const subtitleEl = document.getElementById("subtitle");
+    const stepsEl = document.getElementById("steps");
+    const logEl = document.getElementById("log");
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value || "-";
+    }
+
+    function updateStatus(data) {
+      const status = data.status || "unknown";
+      statusEl.textContent = status;
+      statusEl.className = `badge ${status}`;
+      subtitleEl.textContent = data.run_id ? `运行ID ${data.run_id}` : "暂无运行记录";
+      setText("targetDate", data.target_date);
+      setText("currentStep", data.current_step || "无");
+      setText("startedAt", data.started_at);
+      setText("updatedAt", data.updated_at);
+
+      stepsEl.innerHTML = "";
+      (data.steps || []).forEach((step) => {
+        const item = document.createElement("li");
+        item.innerHTML = `<strong class="${step.status}">${step.status}</strong> ${step.name}<br><span class="muted">${step.message || ""}</span>`;
+        stepsEl.appendChild(item);
+      });
+    }
+
+    async function refresh() {
+      const stamp = Date.now();
+      try {
+        const statusResponse = await fetch(`/data/workflow-status.json?t=${stamp}`, { cache: "no-store" });
+        if (statusResponse.ok) {
+          updateStatus(await statusResponse.json());
+        }
+      } catch (error) {
+        statusEl.textContent = "offline";
+        statusEl.className = "badge failed";
+      }
+
+      try {
+        const logResponse = await fetch(`/data/workflow-latest.log?t=${stamp}`, { cache: "no-store" });
+        if (logResponse.ok) {
+          logEl.textContent = await logResponse.text();
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      } catch (error) {
+        logEl.textContent = "日志暂不可用";
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>
